@@ -25,6 +25,7 @@ class BusinessController extends Controller
                 ->limit(4)
                 ->get(),
             'formulas' => \App\Models\Guide\VisitRequest::FORMULAS,
+            'programme' => \App\Services\Tourisme\VenueProgramme::for($business),
             'mechanicServices' => \App\Services\Voiture\GarageSearch::servicesFor($business),
         ]);
     }

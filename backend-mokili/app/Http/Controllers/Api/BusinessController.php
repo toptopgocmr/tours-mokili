@@ -76,6 +76,9 @@ class BusinessController extends Controller
             'booking' => VisitRequestController::isBookable($business) ? (VisitRequestController::isGarage($business) ? 'rdv' : 'visite') : null,
             'mechanic_services' => VisitRequestController::isGarage($business) ? \App\Services\Voiture\GarageSearch::servicesFor($business) : [],
             'formulas' => VisitRequest::FORMULAS,
+            // Cinemas / salles : programme (films, series, spectacles) et billetterie.
+            'has_programme' => \App\Services\Tourisme\VenueProgramme::hasProgramme($business),
+            'programme' => \App\Services\Tourisme\VenueProgramme::for($business),
         ]);
     }
 

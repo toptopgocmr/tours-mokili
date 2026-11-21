@@ -150,6 +150,7 @@ const excursion = 'https://wa.me/?text=' + encodeURIComponent("Bonjour MOKILI TO
                             <img v-if="imageOf(c) && !broken.includes(c.key)" :src="imageOf(c)" :alt="c.title" referrerpolicy="no-referrer" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" @error="broken.push(c.key)" />
                             <GuideCover v-else :src="null" :category="c.category || 'site_touristique'" :alt="c.title" icon-class="h-12 w-12" />
                             <span v-if="c.price" class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-emerald-700 shadow">{{ c.price }}</span>
+                            <span v-if="c.has_tickets" class="absolute left-3 top-12 rounded-full bg-purple-700 px-2.5 py-1 text-xs font-bold text-white shadow">Billets en ligne</span>
                             <span v-if="c.city" class="absolute right-3 top-3 rounded-full bg-navy-900/80 px-2.5 py-1 text-xs font-semibold text-white">{{ c.city }}</span>
                             <span v-if="c.business_id && isIllustration(asBiz(c))" class="absolute bottom-3 right-3 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">Photo d'illustration</span>
                             <span v-if="c.business_id && isPreview(asBiz(c))" class="absolute bottom-3 left-3 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-950">Apercu admin</span>

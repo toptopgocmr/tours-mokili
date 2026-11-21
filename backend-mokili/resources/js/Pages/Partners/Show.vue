@@ -1,6 +1,7 @@
 <script setup>
 import MainLayout from '@/Layouts/MainLayout.vue';
 import GuideCover from '@/Components/GuideCover.vue';
+import VenueProgramme from '@/Components/VenueProgramme.vue';
 import { usePreviewPhotos } from '@/composables/usePreviewPhotos';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
@@ -15,7 +16,10 @@ const props = defineProps({
     similar: { type: Array, default: () => [] },
     formulas: { type: Object, default: () => ({}) },
     mechanicServices: { type: Array, default: () => [] },
+    programme: { type: Array, default: () => [] },
 });
+// Cinema / salle de spectacle : programme + billetterie.
+const hasProgramme = computed(() => ['cinema', 'salle_spectacle'].includes(props.business.category));
 
 const { photoFor, isPreview, isIllustration } = usePreviewPhotos();
 const b = computed(() => props.business);
@@ -121,6 +125,8 @@ const ctaLabel = computed(() => (isGarage.value ? 'Prendre rendez-vous' : 'Reser
                 <h2 class="mt-8 text-xl font-bold text-navy-900">A propos</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed text-slate-700">{{ business.description }}</p>
 
+                <VenueProgramme v-if="hasProgramme" :programme="programme" :category="business.category" />
+
                 <div v-if="business.services?.length" class="mt-6">
                     <h2 class="text-xl font-bold text-navy-900">{{ isSite ? 'Points forts' : 'Services' }}</h2>
                     <div class="mt-3 flex flex-wrap gap-2">
@@ -161,7 +167,8 @@ const ctaLabel = computed(() => (isGarage.value ? 'Prendre rendez-vous' : 'Reser
                     </template>
                 </template>
                 <template v-else>
-                    <a v-if="business.phone" :href="`tel:${business.phone.replace(/\s/g, '')}`" class="btn-gold block w-full text-center">Appeler</a>
+                    <a v-if="hasProgramme" href="#programme" class="btn-gold block w-full text-center">{{ programme.length ? 'Programme & billets' : 'Voir le programme' }}</a>
+                    <a v-if="business.phone" :href="`tel:${business.phone.replace(/\s/g, '')}`" :class="hasProgramme ? 'btn-outline' : 'btn-gold'" class="block w-full text-center">Appeler</a>
                     <a v-if="whatsappUrl" :href="whatsappUrl" target="_blank" rel="noopener" class="btn-outline block w-full text-center">WhatsApp</a>
                     <a v-if="business.website" :href="business.website" target="_blank" rel="noopener" class="btn-outline block w-full text-center">Site web</a>
                     <a :href="mapsUrl" target="_blank" rel="noopener" class="btn-outline block w-full text-center">Itineraire</a>

@@ -53,6 +53,43 @@ class EventController extends Controller
     {
         abort_unless($event->is_active && $event->status === 'published', 404);
 
-        return Inertia::render('Divertissement/Show', ['event' => $event]);
+        return Inertia::render('Divertissement/Show', [
+            'event' => $event,
+            'seatsLeft' => $event->seatsLeft(),
+            'onSale' => $event->isOnSale(),
+            'venue' => $event->business?->only(['slug', 'name', 'city', 'address']),
+            // Autres seances du meme titre dans la meme salle (changer d'horaire).
+            'otherShowtimes' => $event->business
+                ? \App\Services\Tourisme\VenueProgramme::events($event->business)
+                    ->filter(fn (Event $e) => mb_strtolower($e->title) === mb_strtolower($event->title) && $e->id !== $event->id)
+                    ->map(fn (Event $e) => ['slug' => $e->slug, 'starts_at' => $e->starts_at?->format('Y-m-d\TH:i:s'), 'language' => $e->language])
+                    ->values()
+                : [],
+        ]);
+    }
+
+    /** Achat de billets (site) : reservation puis paiement au checkout commun. */
+    public function book(\App\Http\Requests\StoreBookingRequest $request, Event $event): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless($event->is_active && $event->status === 'published', 404);
+        $quantity = (int) $request->integer('quantity', 1);
+        $event->assertCanSell($quantity);
+        $price = (float) $event->final_price;
+
+        $booking = \App\Models\Booking::create([
+            'user_id' => $request->user()->id,
+            'bookable_type' => Event::class,
+            'bookable_id' => $event->id,
+            'quantity' => $quantity,
+            'unit_price' => $price,
+            'total_amount' => $price * $quantity,
+            'currency' => $event->currency,
+            'starts_at' => $event->starts_at,
+            'ends_at' => $event->ends_at,
+            'status' => 'awaiting_payment',
+        ]);
+
+        return redirect()->route('checkout.show', $booking)
+            ->with('success', 'Billets reserves. Choisissez votre moyen de paiement pour confirmer.');
     }
 }

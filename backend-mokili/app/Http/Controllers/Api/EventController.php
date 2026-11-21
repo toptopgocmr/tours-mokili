@@ -35,12 +35,19 @@ class EventController extends Controller
 
     public function show(Event $event): JsonResponse
     {
-        return response()->json($event);
+        abort_unless($event->is_active && $event->status === 'published', 404);
+
+        return response()->json($event->toArray() + [
+            'seats_left' => $event->seatsLeft(),
+            'on_sale' => $event->isOnSale(),
+            'business' => $event->business?->only(['slug', 'name', 'city', 'address']),
+        ]);
     }
 
     public function book(StoreBookingRequest $request, Event $event): JsonResponse
     {
         abort_unless($event->is_active && $event->status === 'published', 404);
+        $event->assertCanSell((int) $request->integer('quantity', 1));
 
         $booking = $this->createBooking(
             $request,

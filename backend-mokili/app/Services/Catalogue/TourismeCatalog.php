@@ -43,12 +43,12 @@ class TourismeCatalog
 
         // Concerts / cinema sans evenement a venir : on montre les salles.
         if ($config['source'] === 'events' && ! empty($config['venues'])
-            && ! Event::query()->active()->where('starts_at', '>=', now()->subHours(6))->whereIn('category', $config['categories'])->exists()) {
+            && ! Event::query()->active()->whereNull('business_id')->where('starts_at', '>=', now()->subHours(6))->whereIn('category', $config['categories'])->exists()) {
             $config = ['source' => 'businesses', 'categories' => $config['venues']];
         }
 
         $items = match ($config['source']) {
-            'events' => Event::query()->active()
+            'events' => Event::query()->active()->whereNull('business_id')
                 ->where('starts_at', '>=', now()->subHours(6))
                 ->whereIn('category', $config['categories'])
                 ->when($city, fn ($q) => $q->where(fn ($w) => $w->where('city', 'like', "%{$city}%")->orWhere('venue', 'like', "%{$city}%")))
@@ -86,7 +86,7 @@ class TourismeCatalog
         foreach ($keys as $key) {
             $conf = $tabs[$key];
             $rows = match ($conf['source']) {
-                'events' => Event::query()->active()->where('starts_at', '>=', now()->subHours(6))->whereIn('category', $conf['categories'])
+                'events' => Event::query()->active()->whereNull('business_id')->where('starts_at', '>=', now()->subHours(6))->whereIn('category', $conf['categories'])
                     ->when($city, fn ($w) => $w->where('city', 'like', "%{$city}%"))->orderBy('starts_at')->limit(200)->get()
                     ->map(fn (Event $e) => [
                         'key' => 'e'.$e->id, 'tab' => $key, 'title' => $e->title, 'city' => $e->city, 'address' => $e->venue,
@@ -132,6 +132,9 @@ class TourismeCatalog
             'description' => $b->description, 'image' => $b->image_url, 'image_is_illustration' => $b->image_is_illustration,
             'category' => $b->category, 'category_label' => $b->category_label, 'business_id' => $b->id,
             'price' => $b->price_range ?: ($key === 'visite' ? 'Gratuit' : null),
+            // Cinema / salle avec un programme en ligne : billets achetables sur sa fiche.
+            'has_tickets' => in_array($b->category, \App\Services\Tourisme\VenueProgramme::VENUE_CATEGORIES, true)
+                && Event::query()->active()->where('business_id', $b->id)->where('starts_at', '>=', Event::localNow())->exists(),
             'date' => null, 'href' => '/partenaires/'.$b->slug, 'featured' => (bool) $b->is_featured,
         ];
     }
@@ -140,7 +143,7 @@ class TourismeCatalog
     public function cities(): array
     {
         return collect([
-            ...Event::query()->active()->where('starts_at', '>=', now()->subHours(6))->pluck('city'),
+            ...Event::query()->active()->whereNull('business_id')->where('starts_at', '>=', now()->subHours(6))->pluck('city'),
             ...AttractionPark::query()->active()->pluck('city'),
             ...Business::query()->active()->whereIn('category', collect($this->tabs())->flatMap(fn ($t) => [...($t['categories'] ?? []), ...($t['venues'] ?? [])])->filter()->all())->pluck('city'),
         ])->filter()->map(fn ($c) => trim($c))->unique()->sort()->values()->all();

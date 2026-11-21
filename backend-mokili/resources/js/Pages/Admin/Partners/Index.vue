@@ -77,6 +77,7 @@ const remove = (b) => {
                     <td><span :class="b.is_active ? 'console-badge console-badge-success' : 'console-badge console-badge-neutral'">{{ b.is_active ? 'Visible' : (b.submitted_at ? 'A valider' : 'Masquee') }}</span></td>
                     <td class="space-x-3 whitespace-nowrap text-right">
                         <a :href="`/partenaires/${b.slug}`" target="_blank" class="font-semibold text-slate-500 hover:underline">Voir</a>
+                        <Link v-if="['cinema', 'salle_spectacle'].includes(b.category)" :href="`/admin/partenaires/${b.id}/programme`" class="font-semibold text-purple-700 hover:underline">Programme</Link>
                         <Link :href="`/admin/partenaires/${b.id}/editer`" class="font-semibold text-[#0972D3] hover:underline">Editer</Link>
                         <button class="font-semibold text-red-600 hover:underline" @click="remove(b)">Supprimer</button>
                     </td>

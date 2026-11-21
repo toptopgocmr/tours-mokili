@@ -143,6 +143,8 @@ Route::prefix('divertissement')->name('divertissement.')->group(function () {
     Route::middleware('auth')->post('/parcs/{attractionPark:slug}/reserver', [AttractionParkController::class, 'book'])->name('parks.book');
 
     Route::get('/{event:slug}', [EventController::class, 'show'])->name('show');
+    // Billetterie (cinemas, spectacles, concerts) : achat puis checkout.
+    Route::middleware(['auth', 'throttle:20,1'])->post('/{event:slug}/billets', [EventController::class, 'book'])->name('book');
 });
 
 // TOURISME > Monde : sites touristiques de toutes les villes du monde (Wikipedia).
@@ -279,6 +281,10 @@ Route::middleware(['auth', 'role:admin,agent'])->prefix('admin')->name('admin.')
     Route::delete('/loisirs/{park}', [AdminAttractionParkController::class, 'destroy'])->name('loisirs.destroy');
 
     Route::get('/partenaires', [AdminBusinessController::class, 'index'])->name('partners.index');
+    // Programme d'un cinema / d'une salle de spectacle (seances + billetterie).
+    Route::get('/partenaires/{business}/programme', [\App\Http\Controllers\Admin\ProgrammeController::class, 'index'])->name('partners.programme');
+    Route::post('/partenaires/{business}/programme', [\App\Http\Controllers\Admin\ProgrammeController::class, 'store'])->name('partners.programme.store');
+    Route::post('/partenaires/{business}/programme/supprimer', [\App\Http\Controllers\Admin\ProgrammeController::class, 'destroy'])->name('partners.programme.destroy');
     Route::get('/partenaires/creer', [AdminBusinessController::class, 'create'])->name('partners.create');
     Route::get('/partenaires/apercus', [AdminBusinessController::class, 'previews'])->name('partners.previews');
     Route::post('/partenaires', [AdminBusinessController::class, 'store'])->name('partners.store');
