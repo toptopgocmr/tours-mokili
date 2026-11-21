@@ -133,7 +133,7 @@ const navLinks = [
                     <div>
                         <LogoMark variant="light" />
                         <p class="mt-3 text-sm text-navy-50/70">Le monde à portée de main.</p>
-                        <p class="mt-2 max-w-xs text-xs leading-relaxed text-navy-50/60">Voyage, hébergement, véhicules, tourisme, marketplace et fret réunis sur une seule plateforme.</p>
+                        <p class="mt-2 max-w-xs text-xs leading-relaxed text-navy-50/60">Voyage, logement, véhicules, tourisme, marketplace et fret réunis sur une seule plateforme.</p>
                         <p class="mt-4 text-xs text-navy-50/50">Une filiale de Bilenium Conciergerie</p>
                     </div>
                     <div>

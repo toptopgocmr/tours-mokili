@@ -137,6 +137,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/marketplace/annonces/{product}', [ProductController::class, 'destroy']);
     Route::post('/loisirs/parks/{attractionPark:slug}/book', [AttractionParkController::class, 'book']);
     Route::post('/fret/offers/{offer:slug}/book', [FreightOfferController::class, 'book']);
+    // Fret : devis en fonction de la demande, commandes, reclamations.
+    Route::get('/fret/quote-requests', [\App\Http\Controllers\Api\FreightQuoteController::class, 'requests']);
+    Route::post('/fret/quote-requests', [\App\Http\Controllers\Api\FreightQuoteController::class, 'createRequest'])->middleware('throttle:20,1');
+    Route::get('/fret/quote-requests/{quoteRequest:reference}', [\App\Http\Controllers\Api\FreightQuoteController::class, 'showRequest']);
+    Route::post('/fret/quotes/{quote:reference}/accept', [\App\Http\Controllers\Api\FreightQuoteController::class, 'accept']);
+    Route::post('/fret/quotes/{quote:reference}/refuse', [\App\Http\Controllers\Api\FreightQuoteController::class, 'refuse']);
+    Route::get('/fret/orders', [\App\Http\Controllers\Api\FreightQuoteController::class, 'orders']);
+    Route::get('/fret/orders/{reference}', [\App\Http\Controllers\Api\FreightQuoteController::class, 'showOrder']);
+    Route::post('/fret/orders/{reference}/cancel', [\App\Http\Controllers\Api\FreightQuoteController::class, 'cancelOrder']);
+    Route::get('/fret/claims', [\App\Http\Controllers\Api\FreightQuoteController::class, 'claims']);
+    Route::post('/fret/claims', [\App\Http\Controllers\Api\FreightQuoteController::class, 'openClaim']);
 
     Route::post('/flights/offers/{flightOffer}/book', [FlightController::class, 'book'])->middleware('throttle:10,1');
     Route::get('/flights/bookings', [FlightController::class, 'index']);

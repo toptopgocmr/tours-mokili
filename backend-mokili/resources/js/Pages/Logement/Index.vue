@@ -9,7 +9,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
 defineOptions({ layout: MainLayout });
 
-// Recherche d'hebergement facon Booking.com : barre jaune (destination,
+// Recherche de logement facon Booking.com : barre jaune (destination,
 // dates, occupants), filtres avec compteurs, tri, cartes horizontales.
 const props = defineProps({
     listings: { type: Object, required: true },
@@ -176,7 +176,7 @@ const activeFilters = computed(() => s.type.length + s.amenities.length + (s.pri
     </div>
 
     <div class="mx-auto max-w-6xl px-4 py-8">
-        <!-- Types d'hebergement -->
+        <!-- Types de logement -->
         <div class="flex flex-wrap gap-2">
             <button
                 v-for="t in facets.types"
@@ -208,7 +208,7 @@ const activeFilters = computed(() => s.type.length + s.amenities.length + (s.pri
                     <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-transparent" />
                     <div class="absolute left-4 top-3 text-white">
                         <p class="text-2xl font-extrabold drop-shadow">{{ c.city }}</p>
-                        <p class="text-sm drop-shadow">{{ c.total }} hebergement(s) · des {{ money(c.from_price) }} FCFA</p>
+                        <p class="text-sm drop-shadow">{{ c.total }} logement(s) · des {{ money(c.from_price) }} FCFA</p>
                     </div>
                 </button>
             </div>
@@ -235,7 +235,7 @@ const activeFilters = computed(() => s.type.length + s.amenities.length + (s.pri
                         </div>
                     </div>
                     <div class="border-b px-4 py-4">
-                        <p class="text-sm font-bold text-slate-900">Type d'hebergement</p>
+                        <p class="text-sm font-bold text-slate-900">Type de logement</p>
                         <label v-for="t in facets.types" :key="t.key" class="mt-2 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
                             <input type="checkbox" class="rounded border-slate-400 text-[#006ce4]" :checked="s.type.includes(t.key)" @change="toggle('type', t.key)" />
                             <span class="flex-1">{{ t.label }}</span><span class="text-xs text-slate-500">{{ t.count }}</span>
@@ -317,7 +317,7 @@ const activeFilters = computed(() => s.type.length + s.amenities.length + (s.pri
                 </div>
 
                 <div v-if="!listings.data.length" class="mt-6 rounded-xl border bg-white p-10 text-center">
-                    <p class="text-lg font-semibold text-slate-900">Aucun hebergement ne correspond a votre recherche.</p>
+                    <p class="text-lg font-semibold text-slate-900">Aucun logement ne correspond a votre recherche.</p>
                     <p class="mt-1 text-sm text-slate-500">Essayez une autre ville ou retirez des filtres.</p>
                     <button v-if="activeFilters" type="button" class="mt-4 font-semibold text-[#006ce4]" @click="resetFilters">Retirer les filtres</button>
                 </div>
@@ -331,6 +331,6 @@ const activeFilters = computed(() => s.type.length + s.amenities.length + (s.pri
             </div>
         </div>
 
-        <PartnersSection module="logement" title="Hotels a Brazzaville" subtitle="Les grands hotels de la capitale, en complement de nos hébergements." />
+        <PartnersSection module="logement" title="Hotels a Brazzaville" subtitle="Les grands hotels de la capitale, en complement de nos logements." />
     </div>
 </template>

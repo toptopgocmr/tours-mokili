@@ -180,7 +180,7 @@ const cardSubtitle = (offer) => {
 
     <!-- Hero + search: style Booking/Kayak (recherche flottante par
          dessus la photo, onglets de type comme leurs onglets Vols/
-         Hebergements/Voitures). -->
+         Logements/Voitures). -->
     <!-- TRAJETS : accueil facon SNCF Connect (fond clair, titre centre). -->
     <PhotoHero v-if="isRides" class="px-4 pb-10 pt-6 sm:px-6" veil="full">
         <div class="mx-auto max-w-6xl">

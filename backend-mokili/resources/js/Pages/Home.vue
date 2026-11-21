@@ -56,7 +56,7 @@ const features = [
 
 // Ce que l'application permet (section "application mobile").
 const appPoints = [
-    'Réservez vols, hébergements, véhicules et sorties en quelques clics',
+    'Réservez vols, logements, véhicules et sorties en quelques clics',
     'Payez par Mobile Money, en toute sécurité',
     'Suivez vos réservations et vos colis en temps réel',
     'Trouvez une entreprise dans l\'annuaire, où que vous soyez',
@@ -264,7 +264,7 @@ const sendContact = () => {
             <h2 class="text-2xl font-bold text-navy-900">À propos de MOKILI TOUR</h2>
             <p class="mt-4 text-navy-700">
                 MOKILI TOUR réunit en une seule plateforme tous vos besoins de mobilité et de vie quotidienne :
-                voyage, hébergement, location de véhicule, tourisme, marketplace et fret. Une filiale de
+                voyage, logement, location de véhicule, tourisme, marketplace et fret. Une filiale de
                 Bilenium Conciergerie, avec des paiements vérifiés par portefeuille Mobile Money.
             </p>
         </div>

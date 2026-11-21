@@ -111,7 +111,7 @@ Route::prefix('voyage')->name('voyage.')->group(function () {
 });
 
 // --- LOGEMENT / VOITURE / DIVERTISSEMENT / MARKETPLACE / FRET (skeletons) ---
-// "Hébergement" : nouveau nom de la rubrique, adresse courte vers /logement.
+// Ancienne adresse "Hébergement" (nom utilise en nov. 2026) : redirigee vers /logement.
 Route::get('/hebergement', fn (\Illuminate\Http\Request $r) => redirect('/logement'.($r->getQueryString() ? '?'.$r->getQueryString() : ''), 301));
 Route::prefix('logement')->name('logement.')->group(function () {
     Route::get('/', [LodgingListingController::class, 'index'])->name('index');
@@ -197,6 +197,17 @@ Route::prefix('fret')->name('fret.')->group(function () {
     // Public, no-login tracking lookup by code (DHL-style) - must be
     // registered before the {freightOffer:slug} wildcard below so "suivi"
     // isn't parsed as a slug.
+    // Devis en fonction de la demande (avant le joker {freightOffer:slug}).
+    Route::middleware('auth')->prefix('devis')->name('devis.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Fret\QuoteController::class, 'index'])->name('index');
+        Route::get('/nouveau', [\App\Http\Controllers\Fret\QuoteController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\Fret\QuoteController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::post('/{quote:reference}/accepter', [\App\Http\Controllers\Fret\QuoteController::class, 'accept'])->name('accept');
+        Route::post('/{quote:reference}/refuser', [\App\Http\Controllers\Fret\QuoteController::class, 'refuse'])->name('refuse');
+        Route::post('/{quote:reference}/annuler', [\App\Http\Controllers\Fret\QuoteController::class, 'cancel'])->name('cancel');
+        Route::get('/{quoteRequest:reference}', [\App\Http\Controllers\Fret\QuoteController::class, 'show'])->name('show');
+    });
+
     Route::get('/suivi', [ShipmentController::class, 'trackPublic'])->name('track');
     Route::get('/suivi/{code}', [ShipmentController::class, 'trackPublic'])->name('track.show');
 
@@ -279,6 +290,11 @@ Route::middleware(['auth', 'role:admin,agent'])->prefix('admin')->name('admin.')
     Route::get('/loisirs/{park}/editer', [AdminAttractionParkController::class, 'edit'])->name('loisirs.edit');
     Route::put('/loisirs/{park}', [AdminAttractionParkController::class, 'update'])->name('loisirs.update');
     Route::delete('/loisirs/{park}', [AdminAttractionParkController::class, 'destroy'])->name('loisirs.destroy');
+
+    // Fret : demandes de devis et revision des devis.
+    Route::get('/fret/devis', [\App\Http\Controllers\Admin\FreightQuoteController::class, 'index'])->name('fret.devis.index');
+    Route::get('/fret/devis/{quoteRequest:reference}', [\App\Http\Controllers\Admin\FreightQuoteController::class, 'show'])->name('fret.devis.show');
+    Route::post('/fret/devis/{quoteRequest:reference}', [\App\Http\Controllers\Admin\FreightQuoteController::class, 'revise'])->name('fret.devis.revise');
 
     Route::get('/partenaires', [AdminBusinessController::class, 'index'])->name('partners.index');
     // Programme d'un cinema / d'une salle de spectacle (seances + billetterie).

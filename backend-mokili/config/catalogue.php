@@ -235,5 +235,47 @@ return [
             'conteneur' => 'Conteneur',
             'autre' => 'Autres',
         ],
+
+        // Grille du devis automatique (FCFA), voir App\Services\Fret\QuoteCalculator.
+        // Indicative : l'equipe MOKILI TOUR confirme ou revise le devis apres verification.
+        'tarifs' => [
+            'dossier' => ['route' => 5000, 'air' => 10000, 'mer' => 35000],
+            'per_kg' => [
+                'route' => ['national' => 350, 'international' => 750],
+                'air' => ['national' => 1500, 'international' => 4500],
+            ],
+            'minimum' => ['route' => 5000, 'air' => 10000, 'mer' => 50000],
+            // Poids volumetrique : L x l x H (cm) / diviseur.
+            'divisor' => ['route' => 5000, 'air' => 6000],
+            // Maritime groupage (LCL) : par unite payante = max(m3, tonnes).
+            'mer_lcl' => ['national' => 60000, 'international' => 120000],
+            // Conteneur complet : maritime (FCL) et routier.
+            'container' => [
+                'mer' => ['20GP' => 1800000, '40GP' => 2900000, '40HC' => 3100000],
+                'route' => ['national' => 1200000, 'international' => 2400000],
+            ],
+            // Vehicule : forfait par vehicule.
+            'vehicle' => [
+                'route' => ['national' => 250000, 'international' => 650000],
+                'mer' => ['national' => 900000, 'international' => 1400000],
+                'air' => ['national' => 2500000, 'international' => 3500000],
+            ],
+            'dangerous_surcharge' => 0.40,
+            'services' => [
+                'pickup' => ['min' => 7500, 'per_kg' => 50],
+                'delivery' => ['min' => 7500, 'per_kg' => 50],
+                'packing' => 3000, // par colis
+                'insurance_rate' => 0.015,
+                'insurance_min' => 5000,
+                'customs' => 45000,
+                'storage' => 15000,
+            ],
+            'transit_days' => [
+                'route' => ['national' => 3, 'international' => 10],
+                'air' => ['national' => 2, 'international' => 5],
+                'mer' => ['national' => 7, 'international' => 35],
+            ],
+            'validity_days' => 15,
+        ],
     ],
 ];

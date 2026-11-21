@@ -7,16 +7,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Rubrique "Hébergement" (ex-Logement) : nom, alias et API de l'app. */
+/** Rubrique "Logement" (un temps nommee "Hébergement") : nom, alias et API de l'app. */
 class HebergementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_rubric_is_named_hebergement_and_alias_redirects(): void
+    public function test_rubric_is_named_logement_and_alias_redirects(): void
     {
-        DB::table('service_categories')->updateOrInsert(['slug' => 'logement'], ['name' => 'Logement', 'icon' => 'building-2', 'color' => '#1E8A3E', 'position' => 2]);
-        (require database_path('migrations/2026_11_17_000002_rename_logement_to_hebergement.php'))->up();
-        $this->assertSame('Hébergement', DB::table('service_categories')->where('slug', 'logement')->value('name'));
+        DB::table('service_categories')->updateOrInsert(['slug' => 'logement'], ['name' => 'Hébergement', 'icon' => 'building-2', 'color' => '#1E8A3E', 'position' => 2]);
+        (require database_path('migrations/2026_11_21_000003_rename_hebergement_back_to_logement.php'))->up();
+        $this->assertSame('Logement', DB::table('service_categories')->where('slug', 'logement')->value('name'));
         $this->get('/hebergement?city=Douala')->assertRedirect('/logement?city=Douala');
     }
 

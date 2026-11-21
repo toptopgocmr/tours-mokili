@@ -185,7 +185,7 @@ const excursion = 'https://wa.me/?text=' + encodeURIComponent("Bonjour MOKILI TO
             <div>
                 <p class="text-xs font-semibold uppercase tracking-widest text-gold-400">Visite sur mesure</p>
                 <h2 class="mt-2 text-3xl font-extrabold">Organisez l'aventure de vos reves</h2>
-                <p class="mt-2 text-white/80">Excursion privee, circuit thematique, groupe scolaire ou seminaire d'entreprise : nous concevons votre itineraire et nous occupons de toute la logistique (transport, hebergement, guides).</p>
+                <p class="mt-2 text-white/80">Excursion privee, circuit thematique, groupe scolaire ou seminaire d'entreprise : nous concevons votre itineraire et nous occupons de toute la logistique (transport, logement, guides).</p>
                 <a :href="excursion" target="_blank" rel="noopener" class="mt-5 inline-block rounded-full bg-gold-500 px-6 py-3 font-bold text-navy-900 hover:bg-gold-400">Concevoir mon excursion</a>
             </div>
             <div class="grid grid-cols-2 gap-3 self-center">

@@ -113,7 +113,7 @@ class BookingController extends Controller
         return match (true) {
             $m instanceof TravelOffer => ['kind' => $m->type === 'vol' ? 'Vol' : 'Trajet', 'title' => trim(($m->origin_city ?? '').' → '.$m->destination_city, ' →'),
                 'mode' => $m->transport_mode_label, 'departure_at' => $m->departure_at?->format('Y-m-d\TH:i'), 'unit' => 'place(s)'],
-            $m instanceof \App\Models\Logement\LodgingListing => ['kind' => 'Hebergement', 'title' => $m->title, 'mode' => trim(($m->property_type_label ?? '').' · '.$m->city, ' ·'),
+            $m instanceof \App\Models\Logement\LodgingListing => ['kind' => 'Logement', 'title' => $m->title, 'mode' => trim(($m->property_type_label ?? '').' · '.$m->city, ' ·'),
                 'departure_at' => $from, 'until' => $b->ends_at?->format('Y-m-d'), 'unit' => 'nuit(s)'],
             $m instanceof Vehicle => ['kind' => $m->offer_type === 'mecanique' ? 'Garage' : 'Voiture', 'title' => $m->title, 'mode' => $m->offer_type_label ?? null,
                 'departure_at' => $from, 'until' => $b->ends_at?->format('Y-m-d'), 'unit' => $m->offer_type === 'location' ? 'jour(s)' : ''],

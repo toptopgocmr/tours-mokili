@@ -111,9 +111,15 @@ const goOffers = () => document.getElementById('offres')?.scrollIntoView({ behav
                 </label>
                 <button type="submit" class="btn-gold whitespace-nowrap px-8">Suivre mon colis</button>
             </form>
-            <Link href="/fret/mes-envois" class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-white/90 hover:text-gold-400">
-                Voir toutes mes expéditions <span aria-hidden="true">→</span>
-            </Link>
+            <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                <Link href="/fret/devis/nouveau" class="inline-flex items-center gap-1 text-sm font-semibold text-gold-400 hover:text-gold-300">
+                    Demander un devis (marchandises, véhicule, conteneur) <span aria-hidden="true">→</span>
+                </Link>
+                <Link href="/fret/devis" class="inline-flex items-center gap-1 text-sm font-semibold text-white/90 hover:text-gold-400">Mes devis</Link>
+                <Link href="/fret/mes-envois" class="inline-flex items-center gap-1 text-sm font-semibold text-white/90 hover:text-gold-400">
+                    Voir toutes mes expéditions <span aria-hidden="true">→</span>
+                </Link>
+            </div>
         </div>
     </PhotoHero>
 
@@ -195,8 +201,9 @@ const goOffers = () => document.getElementById('offres')?.scrollIntoView({ behav
                         </dl>
                     </div>
                     <div class="mt-5">
-                        <button type="button" class="btn-gold w-full" @click="goOffers">Trouver un transporteur</button>
-                        <p class="mt-2 text-[11px] leading-snug text-white/60">Tarif confirmé au moment du dépôt. Contactez un point MOKILI TOUR ou un partenaire fret pour organiser l'enlèvement.</p>
+                        <Link :href="`/fret/devis/nouveau?type=${parcelType}&poids=${weight}`" class="btn-gold block w-full text-center">Obtenir mon devis détaillé</Link>
+                        <button type="button" class="mt-2 w-full rounded-full border border-white/30 py-2.5 text-sm font-semibold text-white hover:bg-white/10" @click="goOffers">Trouver un transporteur</button>
+                        <p class="mt-2 text-[11px] leading-snug text-white/60">Devis calculé selon votre envoi (trajet, poids, dimensions, services), à accepter en ligne puis payer par Mobile Money.</p>
                     </div>
                 </div>
             </div>

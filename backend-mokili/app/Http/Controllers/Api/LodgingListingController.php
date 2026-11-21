@@ -44,7 +44,7 @@ class LodgingListingController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Dates choisies : signale les hebergements deja reserves sur ces dates.
+        // Dates choisies : signale les logements deja reserves sur ces dates.
         $busy = \App\Http\Controllers\Logement\LodgingListingController::busyIds(
             $listings->getCollection()->pluck('id')->all(), $request->input('check_in'), $request->input('check_out')
         );
@@ -54,7 +54,7 @@ class LodgingListingController extends Controller
     }
 
     /**
-     * Accueil Hébergement de l'app (comme la page web) : compteurs Villa /
+     * Accueil Logement de l'app (comme la page web) : compteurs Villa /
      * Hotel / Appartement et "Destinations en vogue".
      */
     public function home(): JsonResponse
