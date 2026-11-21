@@ -124,7 +124,7 @@ const sendContact = () => {
          big colored icon (that service's own brand color) and a bold
          uppercase label in the same color underneath. -->
     <section id="services" class="relative z-10 -mt-14 px-3 pb-2 sm:-mt-16 sm:px-6">
-        <div class="mx-auto grid max-w-6xl grid-cols-3 gap-2 min-[360px]:gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+        <div class="mx-auto grid max-w-6xl grid-cols-3 gap-2 min-[360px]:gap-3 sm:gap-4 md:grid-cols-6">
             <Link
                 v-for="c in categories"
                 :key="c.slug"
