@@ -50,6 +50,7 @@ return [
             'vente' => 'Vente',
             'mecanique' => 'Mecanique',
             'parking' => 'Parking',
+            'taxi' => 'Taxi',
         ],
         // Annonces de vente : listes proposees aux vendeurs et aux acheteurs.
         'brands' => [
@@ -166,6 +167,10 @@ return [
         // Voiture > Parking : stationnement, gardiennage et lavage (hors Mecanique).
         'parking_services' => [
             'Parking', 'Gardiennage', 'Lavage', 'Nettoyage interieur', 'Lustrage / polissage',
+        ],
+        // Voiture > Taxi : taxis, VTC et chauffeurs prives (societes taxi_vtc).
+        'taxi_services' => [
+            'Taxi', 'Taxi climatise', 'VTC', 'Transfert aeroport', "Course a l'heure", 'Chauffeur prive', 'Mobile Money',
         ],
     ],
 

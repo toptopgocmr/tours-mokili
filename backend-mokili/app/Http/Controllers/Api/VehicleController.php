@@ -56,6 +56,7 @@ class VehicleController extends Controller
             'fuels' => config('catalogue.voiture.fuels'),
             'mechanic_services' => config('catalogue.voiture.mechanic_services'),
             'parking_services' => config('catalogue.voiture.parking_services'),
+            'taxi_services' => config('catalogue.voiture.taxi_services'),
             'sale_purposes' => \App\Models\Guide\VisitRequest::SALE_PURPOSES,
         ]);
     }
@@ -75,6 +76,15 @@ class VehicleController extends Controller
         return response()->json([
             'services' => config('catalogue.voiture.parking_services'),
             'data' => GarageSearch::parking($request->input('city'), $request->input('q'))->limit(60)->get(),
+        ]);
+    }
+
+    /** Voiture > Taxi : taxis, VTC et chauffeurs prives (?city=&q=prestation). */
+    public function taxis(Request $request): JsonResponse
+    {
+        return response()->json([
+            'services' => config('catalogue.voiture.taxi_services'),
+            'data' => GarageSearch::taxi($request->input('city'), $request->input('q'))->limit(60)->get(),
         ]);
     }
 

@@ -293,7 +293,7 @@ const CONDITIONS = [
                 </section>
 
                 <section v-if="v.services?.length" class="mt-8">
-                    <h2 class="text-xl font-extrabold text-slate-900">{{ ['mecanique', 'parking'].includes(v.offer_type) ? 'Prestations' : 'Inclus' }}</h2>
+                    <h2 class="text-xl font-extrabold text-slate-900">{{ ['mecanique', 'parking', 'taxi'].includes(v.offer_type) ? 'Prestations' : 'Inclus' }}</h2>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <span v-for="s in v.services" :key="s" class="rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-800">✓ {{ s }}</span>
                     </div>

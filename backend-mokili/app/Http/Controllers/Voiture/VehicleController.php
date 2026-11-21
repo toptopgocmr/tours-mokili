@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// VOITURE : location, vente, mecanique (garages) et parking (gardiennage, lavage).
+// VOITURE : location, vente, mecanique (garages), parking (gardiennage, lavage) et taxi (taxis, VTC).
 class VehicleController extends Controller
 {
     public const SORTS = [
@@ -92,6 +92,7 @@ class VehicleController extends Controller
         return Inertia::render('Voiture/Index', [
             'mechanicServices' => config('catalogue.voiture.mechanic_services'),
             'parkingServices' => config('catalogue.voiture.parking_services'),
+            'taxiServices' => config('catalogue.voiture.taxi_services'),
             'vehicles' => $page,
             'reservedIds' => $reserved,
             'finance' => config('catalogue.voiture.finance'),
@@ -100,6 +101,8 @@ class VehicleController extends Controller
                 'mecanique' => \App\Services\Voiture\GarageSearch::query($request->input('city'), $request->input('q'))->limit(48)->get(),
                 // Parking : parkings, gardiennage et lavage.
                 'parking' => \App\Services\Voiture\GarageSearch::parking($request->input('city'), $request->input('q'))->limit(48)->get(),
+                // Taxi : applications de taxi, VTC et chauffeurs prives.
+                'taxi' => \App\Services\Voiture\GarageSearch::taxi($request->input('city'), $request->input('q'))->limit(48)->get(),
                 default => [],
             },
             'filters' => (object) ($request->only('city', 'q', 'start', 'end', 'start_time', 'end_time', 'vehicule', 'brand', 'model', 'color', 'condition', 'doors', 'first_owner', 'fuel', 'transmission', 'category', 'seats', 'price_min', 'price_max', 'year_min', 'km_max', 'sort', 'age', 'return_city', 'ids') + ['type' => $type]),

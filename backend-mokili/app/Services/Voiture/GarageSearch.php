@@ -57,6 +57,24 @@ class GarageSearch
             ->orderByRaw("category = 'parking' desc")->orderByDesc('is_featured')->orderBy('city')->orderBy('name');
     }
 
+    /**
+     * Voiture > Taxi : applications de taxi, VTC et chauffeurs prives
+     * (societes de la categorie taxi_vtc), filtres par ville et prestation.
+     */
+    public static function taxi(?string $city = null, ?string $term = null): Builder
+    {
+        $city = trim((string) $city);
+        $term = trim((string) $term);
+
+        return Business::query()->active()->where('category', 'taxi_vtc')
+            ->when($city !== '', fn ($q) => $q->where('city', 'like', "%{$city}%"))
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$term}%")
+                ->orWhere('description', 'like', "%{$term}%")
+                ->orWhere('district', 'like', "%{$term}%")
+                ->orWhere('services', 'like', "%{$term}%")))
+            ->orderByDesc('is_featured')->orderBy('city')->orderBy('name');
+    }
+
     /** Prestations proposees pour la prise de rendez-vous de cette societe. */
     public static function servicesFor(Business $business): array
     {

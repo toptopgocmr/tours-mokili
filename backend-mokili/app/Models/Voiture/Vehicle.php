@@ -42,7 +42,7 @@ class Vehicle extends Model
     {
         $price = match ($this->offer_type) {
             'vente' => $this->sale_price !== null ? ['amount' => (float) $this->sale_price, 'suffix' => ''] : null,
-            'mecanique', 'parking' => $this->sale_price !== null ? ['amount' => (float) $this->sale_price, 'suffix' => 'a partir de'] : null,
+            'mecanique', 'parking', 'taxi' => $this->sale_price !== null ? ['amount' => (float) $this->sale_price, 'suffix' => 'a partir de'] : null,
             default => $this->price_per_day !== null ? ['amount' => (float) $this->price_per_day, 'suffix' => '/ jour'] : null,
         };
         // Promotion en cours : prix remise + prix d'origine barre.

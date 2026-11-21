@@ -26,6 +26,7 @@ const props = defineProps({
     finance: { type: Object, default: () => ({}) },
     mechanicServices: { type: Array, default: () => [] },
     parkingServices: { type: Array, default: () => [] },
+    taxiServices: { type: Array, default: () => [] },
 });
 const { favorites, compare, isFav, inCompare, toggleFav, toggleCompare, clearCompare } = useCarShortlist();
 const showFavs = () => router.get('/voiture', { type: 'vente', ids: favorites.value.join(',') || '0' }, { preserveScroll: true });
@@ -74,6 +75,7 @@ const query = () => {
         vente: ['type', 'q', 'city', 'brand', 'model', 'color', 'condition', 'doors', 'first_owner', 'fuel', 'transmission', 'category', 'price_min', 'price_max', 'year_min', 'km_max', 'sort'],
         mecanique: ['type', 'q', 'city'],
         parking: ['type', 'q', 'city'],
+        taxi: ['type', 'q', 'city'],
         '': ['type', 'q', 'city'],
     }[s.type] ?? ['type'];
     const out = {};
@@ -124,26 +126,35 @@ const label = (group, key) => cat.value[group]?.[key] ?? cap(key);
 const colorOf = (key) => cat.value.colors?.[key];
 
 const HERO = {
-    '': ['Location, vente et mecanique', 'Louez, achetez ou faites entretenir votre vehicule.'],
+    '': ['Louez, achetez ou faites entretenir votre vehicule.', ''],
     location: ['Location de voitures et utilitaires', 'Citadines, SUV, berlines et utilitaires, avec ou sans chauffeur.'],
     vente: ['Voitures a vendre', 'Annonces de particuliers et de professionnels au Congo et en Afrique centrale.'],
     mecanique: ['Mecanique & entretien', 'Garages, vidange, diagnostic, carrosserie, depannage.'],
     parking: ['Parking, gardiennage & lavage', 'Garez, faites garder ou laver votre vehicule en toute securite.'],
+    taxi: ['Taxis & VTC', 'Commandez un taxi, un VTC ou un chauffeur prive, en ville ou pour l\'aeroport.'],
 };
-// Mecanique et Parking : recherche par prestation + liste de societes.
-const isServiceTab = computed(() => s.type === 'mecanique' || s.type === 'parking');
-const services = computed(() => (s.type === 'parking' ? props.parkingServices : props.mechanicServices));
+// Mecanique, Parking et Taxi : recherche par prestation + liste de societes.
+const isServiceTab = computed(() => ['mecanique', 'parking', 'taxi'].includes(s.type));
+const services = computed(() => ({ parking: props.parkingServices, taxi: props.taxiServices })[s.type] ?? props.mechanicServices);
+const TAB_TEXT = {
+    mecanique: { placeholder: 'Prestation ou garage : vidange, depannage...', count: 'garage(s) & depanneur(s)', all: 'Voir tous les garages', empty: 'Aucun garage pour cette recherche.' },
+    parking: { placeholder: 'Prestation ou parking : gardiennage, lavage...', count: 'parking(s), gardiennage & lavage', all: 'Voir tous les parkings', empty: 'Aucun parking ou lavage pour cette recherche.' },
+    taxi: { placeholder: 'Prestation ou societe : VTC, transfert aeroport...', count: 'taxi(s), VTC & chauffeur(s)', all: 'Voir tous les taxis', empty: 'Aucun taxi ou VTC pour cette recherche.' },
+};
+const tabText = computed(() => TAB_TEXT[s.type] ?? TAB_TEXT.mecanique);
+// Taxi : commander via l'application / le site de la societe, sinon WhatsApp.
+const orderHref = (g) => g.website || (g.whatsapp ? `https://wa.me/${g.whatsapp.replace(/\D/g, '')}` : null);
 const PRICE_STEPS = [2000000, 5000000, 10000000, 20000000];
 const YEARS = Array.from({ length: 16 }, (_, i) => new Date().getFullYear() - i);
 </script>
 
 <template>
-    <Head :title="HERO[s.type]?.[0] ?? 'Voiture'" />
+    <Head :title="s.type ? HERO[s.type]?.[0] : 'Voiture'" />
 
     <PhotoHero class="px-4 pb-24 pt-10 text-white sm:pt-12">
         <div class="mx-auto max-w-6xl">
             <h1 class="text-3xl font-extrabold drop-shadow sm:text-4xl">{{ HERO[s.type]?.[0] }}</h1>
-            <p class="mt-1 text-white/90 drop-shadow">{{ HERO[s.type]?.[1] }}</p>
+            <p v-if="HERO[s.type]?.[1]" class="mt-1 text-white/90 drop-shadow">{{ HERO[s.type]?.[1] }}</p>
             <div class="mt-5 flex flex-wrap gap-2">
                 <button type="button" class="rounded-full px-4 py-2 text-sm font-semibold transition" :class="!s.type ? 'bg-white text-navy-900' : 'bg-white/15 text-white hover:bg-white/25'" @click="setType('')">Tout</button>
                 <button
@@ -264,12 +275,12 @@ const YEARS = Array.from({ length: 16 }, (_, i) => new Date().getFullYear() - i)
             </div>
         </form>
 
-        <!-- ===== TOUT / MECANIQUE : barre de recherche ===== -->
+        <!-- ===== TOUT / MECANIQUE / PARKING / TAXI : barre de recherche ===== -->
         <form v-else class="mx-auto max-w-6xl rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.18)]" @submit.prevent="submit">
             <div class="flex flex-col gap-2 md:flex-row">
                 <template v-if="isServiceTab">
                     <!-- Liste des prestations directement dans le champ (saisie libre possible). -->
-                    <input v-model="s.q" type="text" list="voiture-services" :placeholder="s.type === 'parking' ? 'Prestation ou parking : gardiennage, lavage...' : 'Prestation ou garage : vidange, depannage...'" class="h-12 min-w-0 flex-1 rounded-xl border-slate-300 text-sm focus:border-gold-500 focus:ring-gold-500" @change="submit" />
+                    <input v-model="s.q" type="text" list="voiture-services" :placeholder="tabText.placeholder" class="h-12 min-w-0 flex-1 rounded-xl border-slate-300 text-sm focus:border-gold-500 focus:ring-gold-500" @change="submit" />
                     <datalist id="voiture-services"><option v-for="m in services" :key="m" :value="m" /></datalist>
                     <select v-model="s.q" class="h-12 rounded-xl border-slate-300 text-sm font-medium text-slate-900 md:w-60" @change="submit">
                         <option value="">Toutes les prestations</option>
@@ -304,11 +315,11 @@ const YEARS = Array.from({ length: 16 }, (_, i) => new Date().getFullYear() - i)
     </div>
 
     <div class="mx-auto max-w-6xl px-4 py-8">
-        <!-- Garages, mecanique & depannage / Parkings, gardiennage & lavage -->
+        <!-- Garages & depannage / Parkings & lavage / Taxis & VTC -->
         <section v-if="isServiceTab" class="mb-10">
             <div class="flex flex-wrap items-end justify-between gap-2">
-                <h2 class="text-xl font-bold text-navy-900">{{ garages.length }} {{ s.type === 'parking' ? 'parking(s), gardiennage & lavage' : 'garage(s) & depanneur(s)' }}{{ f.q ? ` : ${f.q}` : '' }}{{ f.city ? ` a ${f.city}` : '' }}</h2>
-                <button v-if="f.q || f.city" type="button" class="text-sm font-semibold text-[#006ce4]" @click="pickService('', true)">{{ s.type === 'parking' ? 'Voir tous les parkings' : 'Voir tous les garages' }}</button>
+                <h2 class="text-xl font-bold text-navy-900">{{ garages.length }} {{ tabText.count }}{{ f.q ? ` : ${f.q}` : '' }}{{ f.city ? ` a ${f.city}` : '' }}</h2>
+                <button v-if="f.q || f.city" type="button" class="text-sm font-semibold text-[#006ce4]" @click="pickService('', true)">{{ tabText.all }}</button>
             </div>
             <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <article v-for="g in garages" :key="g.id" class="flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-lg">
@@ -323,12 +334,16 @@ const YEARS = Array.from({ length: 16 }, (_, i) => new Date().getFullYear() - i)
                         </div>
                         <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
                             <a v-if="g.phone" :href="`tel:${g.phone.replace(/\s/g, '')}`" class="rounded-xl border border-slate-300 px-3 py-2 text-center text-sm font-semibold text-navy-900 hover:bg-slate-50">Appeler</a>
-                            <Link :href="`/partenaires/${g.slug}?rdv=1`" class="rounded-xl bg-gold-500 px-3 py-2 text-center text-sm font-bold text-navy-900 hover:bg-gold-400" :class="!g.phone && 'col-span-2'">Prendre RDV</Link>
+                            <template v-if="s.type === 'taxi'">
+                                <a v-if="orderHref(g)" :href="orderHref(g)" target="_blank" rel="noopener" class="rounded-xl bg-gold-500 px-3 py-2 text-center text-sm font-bold text-navy-900 hover:bg-gold-400" :class="!g.phone && 'col-span-2'">Commander</a>
+                                <Link v-else :href="`/partenaires/${g.slug}`" class="rounded-xl bg-gold-500 px-3 py-2 text-center text-sm font-bold text-navy-900 hover:bg-gold-400" :class="!g.phone && 'col-span-2'">Voir</Link>
+                            </template>
+                            <Link v-else :href="`/partenaires/${g.slug}?rdv=1`" class="rounded-xl bg-gold-500 px-3 py-2 text-center text-sm font-bold text-navy-900 hover:bg-gold-400" :class="!g.phone && 'col-span-2'">Prendre RDV</Link>
                         </div>
                     </div>
                 </article>
             </div>
-            <p v-if="!garages.length" class="mt-6 rounded-2xl bg-slate-50 p-6 text-center text-slate-600">{{ s.type === 'parking' ? 'Aucun parking ou lavage pour cette recherche.' : 'Aucun garage pour cette recherche.' }} Essayez une autre prestation ou une autre ville.</p>
+            <p v-if="!garages.length" class="mt-6 rounded-2xl bg-slate-50 p-6 text-center text-slate-600">{{ tabText.empty }} Essayez une autre prestation ou une autre ville.</p>
         </section>
 
         <!-- ===== VENTE : sidebar de filtres + annonces ===== -->
