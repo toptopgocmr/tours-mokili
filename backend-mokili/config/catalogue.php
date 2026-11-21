@@ -46,11 +46,12 @@ return [
 
     'voiture' => [
         'offer_types' => [
+            // Ordre des onglets : Location, Taxi, Parking, Mecanique, Vente.
             'location' => 'Location',
-            'vente' => 'Vente',
-            'mecanique' => 'Mecanique',
-            'parking' => 'Parking',
             'taxi' => 'Taxi',
+            'parking' => 'Parking',
+            'mecanique' => 'Mecanique',
+            'vente' => 'Vente',
         ],
         // Annonces de vente : listes proposees aux vendeurs et aux acheteurs.
         'brands' => [
