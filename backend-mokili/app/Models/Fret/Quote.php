@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  */
 class Quote extends Model
 {
-    protected $table = 'freight_quotes';
+    protected $table = 'fret_devis';
 
     /** Types de lignes : comprise dans le total, estimee, non incluse, facturee par un tiers (douane). */
     public const LINE_KINDS = [

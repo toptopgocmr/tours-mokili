@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /** FRET : reclamation sur une commande payee (retard, perte, dommage...). */
 class Claim extends Model
 {
-    protected $table = 'freight_claims';
+    protected $table = 'fret_reclamations';
 
     public const REASONS = ['retard' => 'Retard', 'perte' => 'Perte', 'dommage' => 'Dommage', 'facturation' => 'Facturation', 'autre' => 'Autre'];
 

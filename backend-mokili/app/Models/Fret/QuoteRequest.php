@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /** FRET : demande de devis d'un client (voir App\Services\Fret\FreightQuotes). */
 class QuoteRequest extends Model
 {
-    protected $table = 'freight_quote_requests';
+    protected $table = 'fret_demandes_devis';
 
     public const STATUSES = [
         'DEMANDE_ENVOYEE' => 'Demande envoyee',

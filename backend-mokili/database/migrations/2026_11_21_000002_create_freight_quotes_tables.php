@@ -5,6 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
+ * Tables "fret_*" : les noms freight_quote_requests / freight_quotes /
+ * freight_claims existent deja en production (ancienne version du module,
+ * schema different) et ne sont pas reutilises.
+ *
  * FRET : demande de devis (ce que le client veut envoyer), devis calcule
  * automatiquement d'apres la demande puis revise par l'equipe MOKILI TOUR,
  * commande (devis accepte -> reservation + suivi) et reclamations.
@@ -13,7 +17,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('freight_quote_requests', function (Blueprint $table) {
+        Schema::create('fret_demandes_devis', function (Blueprint $table) {
             $table->id();
             $table->string('reference', 20)->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -41,10 +45,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('freight_quotes', function (Blueprint $table) {
+        Schema::create('fret_devis', function (Blueprint $table) {
             $table->id();
             $table->string('reference', 20)->unique();
-            $table->foreignId('quote_request_id')->constrained('freight_quote_requests')->cascadeOnDelete();
+            $table->foreignId('quote_request_id')->constrained('fret_demandes_devis')->cascadeOnDelete();
             $table->unsignedSmallInteger('version')->default(1);
             $table->string('status', 12)->default('sent'); // sent, accepted, refused, expired, superseded
             $table->json('lines');
@@ -68,10 +72,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('freight_claims', function (Blueprint $table) {
+        Schema::create('fret_reclamations', function (Blueprint $table) {
             $table->id();
             $table->string('reference', 20)->unique();
-            $table->foreignId('quote_id')->constrained('freight_quotes')->cascadeOnDelete();
+            $table->foreignId('quote_id')->constrained('fret_devis')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('reason', 20);
             $table->text('description');
@@ -82,8 +86,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('freight_claims');
-        Schema::dropIfExists('freight_quotes');
-        Schema::dropIfExists('freight_quote_requests');
+        Schema::dropIfExists('fret_reclamations');
+        Schema::dropIfExists('fret_devis');
+        Schema::dropIfExists('fret_demandes_devis');
     }
 };
