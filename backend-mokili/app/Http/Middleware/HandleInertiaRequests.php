@@ -26,6 +26,8 @@ class HandleInertiaRequests extends Middleware
                 ->get(['id', 'slug', 'name', 'icon', 'color']),
             // Libelles des rubriques et filtres (config/catalogue.php).
             'catalogue' => fn () => config('catalogue'),
+            // Connexion Google / Facebook / Instagram : uniquement celles qui sont configurees.
+            'socialProviders' => fn () => \App\Services\Auth\SocialOAuthService::configured(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

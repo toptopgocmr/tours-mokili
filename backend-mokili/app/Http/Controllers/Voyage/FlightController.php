@@ -59,33 +59,61 @@ class FlightController extends Controller
     }
 
     /**
-     * Destinations proposees dans le champ « Vers » au depart d'un aeroport :
-     * d'abord celles qui ont un tarif (prix « des »), puis les grandes destinations.
+     * Destinations du champ « Vers », presentees comme sur les sites de
+     * reservation : meilleurs prix au depart de l'aeroport choisi, destinations
+     * populaires, puis les grands aeroports du monde classes par continent.
      */
     public function destinations(Request $request): JsonResponse
     {
         $from = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $request->query('from', 'BZV')));
         $from = strlen($from) === 3 ? $from : 'BZV';
         $origin = Airport::lookup($from);
+        $columns = ['iata_code', 'name', 'city', 'country_code', 'country_name'];
+        $continents = config('continents.countries', []);
+        $labels = config('continents.labels', []);
+        $seen = [$from => true];
+        $out = [];
 
+        $push = function ($airports, string $group, $prices = null) use (&$out, &$seen, $columns) {
+            foreach ($airports as $a) {
+                if (isset($seen[$a->iata_code])) {
+                    continue;
+                }
+                $seen[$a->iata_code] = true;
+                $price = $prices[$a->iata_code] ?? null;
+                $out[] = $a->only($columns) + [
+                    'group' => $group,
+                    'price_from' => $price ? (int) round($price->price) : null,
+                    'currency' => $price->currency ?? null,
+                ];
+            }
+        };
+
+        // 1. Meilleurs prix : destinations avec un tarif depuis cet aeroport (du moins cher au plus cher)
         $prices = DB::table('flight_fares')->where('is_active', true)->where('origin', $from)
             ->where(fn ($w) => $w->whereNull('valid_to')->orWhereDate('valid_to', '>=', now()))
             ->selectRaw('destination, min(base_fare + taxes) as price, max(currency) as currency')
             ->groupBy('destination')->get()->keyBy('destination');
+        $withFares = Airport::query()->active()->whereIn('iata_code', $prices->keys())->get($columns)
+            ->sortBy(fn ($a) => $prices[$a->iata_code]->price);
+        $push($withFares, 'Meilleurs prix depuis '.($origin?->city ?? $from), $prices);
 
-        $columns = ['iata_code', 'name', 'city', 'country_code', 'country_name'];
-        $withFares = Airport::query()->active()->whereIn('iata_code', $prices->keys())->orderByDesc('popularity')->limit(15)->get($columns);
-        $popular = Airport::query()->active()->where('iata_code', '!=', $from)->whereNotIn('iata_code', $withFares->pluck('iata_code'))
-            ->where('popularity', '>=', 40)->orderByDesc('popularity')->limit(max(0, 18 - $withFares->count()))->get($columns);
+        // 2. Destinations populaires (liste MOKILI TOUR)
+        $push(Airport::query()->active()->where('popularity', '>=', 40)->orderByDesc('popularity')->limit(20)->get($columns), 'Destinations populaires');
 
-        $destinations = $withFares->concat($popular)->map(fn (Airport $a) => $a->only($columns) + [
-            'price_from' => isset($prices[$a->iata_code]) ? (int) round($prices[$a->iata_code]->price) : null,
-            'currency' => $prices[$a->iata_code]->currency ?? null,
-        ])->values();
+        // 3. Grands aeroports du monde par continent (continent du depart en premier)
+        $world = \Illuminate\Support\Facades\Cache::remember('flights:world-destinations', now()->addDay(), fn () => Airport::query()->active()
+            ->where('has_scheduled_flights', true)->where('airport_type', 'large')
+            ->orderByDesc('popularity')->orderBy('city')->get($columns));
+        $home = $continents[$origin?->country_code] ?? 'afrique';
+        $order = array_unique(array_merge([$home], array_keys($labels)));
+        foreach ($order as $key) {
+            $push($world->filter(fn ($a) => ($continents[$a->country_code] ?? null) === $key)->take(25), $labels[$key] ?? ucfirst($key));
+        }
 
         return response()->json([
             'from' => ['iata_code' => $from, 'city' => $origin?->city ?? $from],
-            'destinations' => $destinations,
+            'destinations' => $out,
         ]);
     }
 

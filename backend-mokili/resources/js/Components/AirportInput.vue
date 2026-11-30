@@ -78,6 +78,8 @@ const onKey = (e) => {
 };
 
 const close = () => setTimeout(() => (open.value = false), 150);
+const listEl = ref(null);
+watch(highlighted, (i) => listEl.value?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' }));
 const setText = (v) => (text.value = v);
 defineExpose({ setText, text });
 onBeforeUnmount(() => clearTimeout(timer));
@@ -99,24 +101,38 @@ onBeforeUnmount(() => clearTimeout(timer));
             @keydown="onKey"
         />
         <p v-if="error" class="mt-1 text-xs text-red-600">{{ error }}</p>
-        <ul v-if="open && results.length" class="absolute z-30 mt-1 max-h-80 w-full min-w-[260px] overflow-auto rounded-xl border bg-white py-1 shadow-lg">
-            <li v-if="showingSuggestions && suggestionsTitle" class="sticky top-0 z-10 border-b bg-navy-900 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gold-400">{{ suggestionsTitle }}</li>
-            <li
-                v-for="(a, i) in results"
-                :key="a.iata_code"
-                class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm"
-                :class="i === highlighted ? 'bg-navy-50' : 'hover:bg-navy-50/60'"
-                @mousedown.prevent="pick(a)"
-            >
-                <span>
-                    <span class="font-semibold text-navy-900">{{ a.city }}</span>
-                    <span class="block text-xs text-navy-500">{{ a.name }}<span v-if="a.country_name"> · {{ a.country_name }}</span></span>
-                </span>
-                <span class="flex shrink-0 flex-col items-end gap-0.5">
-                    <span class="rounded bg-navy-900 px-1.5 py-0.5 text-xs font-bold text-white">{{ a.iata_code }}</span>
-                    <span v-if="a.price_from" class="text-[11px] font-semibold text-gold-600">dès {{ Number(a.price_from).toLocaleString('fr-FR') }} {{ !a.currency || a.currency === 'XAF' ? 'FCFA' : a.currency }}</span>
-                </span>
-            </li>
-        </ul>
+        <!-- Liste facon Booking : groupes (meilleurs prix, populaires, continents), drapeau, prix -->
+        <div v-if="open && results.length" ref="listEl" class="absolute left-0 z-30 mt-2 max-h-[420px] w-full min-w-[300px] overflow-auto rounded-2xl border border-gray-100 bg-white shadow-[0_12px_40px_rgba(5,15,33,0.18)] sm:min-w-[380px]">
+            <p v-if="showingSuggestions && suggestionsTitle && !results[0]?.group" class="sticky top-0 z-10 border-b bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-navy-500">{{ suggestionsTitle }}</p>
+            <template v-for="(a, i) in results" :key="a.iata_code">
+                <p v-if="a.group && a.group !== results[i - 1]?.group" class="sticky top-0 z-10 flex items-center gap-2 border-y border-gray-100 bg-gray-50/95 px-4 py-2 text-xs font-bold uppercase tracking-wide text-navy-700 backdrop-blur">
+                    <span v-if="i === 0 && a.price_from" class="text-gold-600">★</span>{{ a.group }}
+                </p>
+                <button
+                    type="button"
+                    :data-i="i"
+                    class="flex w-full items-center gap-3 px-4 py-2.5 text-left transition"
+                    :class="i === highlighted ? 'bg-navy-50' : 'hover:bg-navy-50/60'"
+                    @mousedown.prevent="pick(a)"
+                    @mouseenter="highlighted = i"
+                >
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" /></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-semibold text-navy-900">{{ a.city }} <span class="font-normal text-navy-400">({{ a.iata_code }})</span></span>
+                        <span class="flex items-center gap-1.5 truncate text-xs text-navy-500">
+                            <img v-if="a.country_code" :src="`https://flagcdn.com/w20/${a.country_code.toLowerCase()}.png`" alt="" class="h-2.5 w-3.5 shrink-0 rounded-[2px] object-cover" loading="lazy" />
+                            <span class="truncate">{{ a.name }}<span v-if="a.country_name">, {{ a.country_name }}</span></span>
+                        </span>
+                    </span>
+                    <span v-if="a.price_from" class="shrink-0 text-right leading-tight">
+                        <span class="block text-[10px] text-navy-400">des</span>
+                        <span class="text-sm font-bold text-gold-600">{{ Number(a.price_from).toLocaleString('fr-FR') }}</span>
+                        <span class="text-[10px] font-semibold text-gold-600"> {{ !a.currency || a.currency === 'XAF' ? 'FCFA' : a.currency }}</span>
+                    </span>
+                </button>
+            </template>
+        </div>
     </div>
 </template>

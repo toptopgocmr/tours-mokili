@@ -63,6 +63,16 @@ class SocialOAuthService
         return array_key_exists($provider, self::PROVIDERS);
     }
 
+    /** Fournisseurs dont les cles sont renseignees (variables Railway) : seuls leurs boutons s'affichent. */
+    public static function configured(): array
+    {
+        return array_values(array_filter(array_keys(self::PROVIDERS), function (string $provider) {
+            $config = config("services.$provider");
+
+            return ! empty($config['client_id']) && ! empty($config['client_secret']);
+        }));
+    }
+
     public function authorizationUrl(string $provider, string $redirectUri, string $state): string
     {
         $config = $this->config($provider);
@@ -175,7 +185,7 @@ class SocialOAuthService
 
         if (empty($config['client_id']) || empty($config['client_secret'])) {
             throw new RuntimeException(
-                "La connexion $provider n'est pas configuree cote serveur (client_id/client_secret manquants dans .env)."
+                "La connexion avec ".ucfirst($provider)." n'est pas disponible pour le moment. Utilisez votre email et votre mot de passe."
             );
         }
 

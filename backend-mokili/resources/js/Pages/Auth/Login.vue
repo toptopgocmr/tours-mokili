@@ -7,6 +7,9 @@ defineOptions({ layout: MainLayout });
 
 const page = usePage();
 const socialError = computed(() => page.props.errors?.social);
+// Boutons affiches seulement pour les connexions configurees sur le serveur.
+const SOCIAL_LABELS = { google: 'Google', facebook: 'Facebook', instagram: 'Instagram' };
+const socialProviders = computed(() => (page.props.socialProviders ?? []).filter((p) => SOCIAL_LABELS[p]));
 
 const form = useForm({ email: '', password: '', remember: false });
 
@@ -22,13 +25,11 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
 
         <p v-if="socialError" class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{{ socialError }}</p>
 
-        <div class="mt-6 space-y-2">
-            <a href="/auth/google/redirect" class="btn-outline w-full !justify-center">Continuer avec Google</a>
-            <a href="/auth/facebook/redirect" class="btn-outline w-full !justify-center">Continuer avec Facebook</a>
-            <a href="/auth/instagram/redirect" class="btn-outline w-full !justify-center">Continuer avec Instagram</a>
+        <div v-if="socialProviders.length" class="mt-6 space-y-2">
+            <a v-for="p in socialProviders" :key="p" :href="`/auth/${p}/redirect`" class="btn-outline w-full !justify-center">Continuer avec {{ SOCIAL_LABELS[p] }}</a>
         </div>
 
-        <div class="my-6 flex items-center gap-3">
+        <div v-if="socialProviders.length" class="my-6 flex items-center gap-3">
             <div class="h-px flex-1 bg-gray-200" />
             <span class="text-xs font-medium uppercase text-navy-500">ou</span>
             <div class="h-px flex-1 bg-gray-200" />
