@@ -13,14 +13,17 @@ const color = computed(() => {
     const c = (props.code || '?').toUpperCase();
     return PALETTE[[...c].reduce((t, ch) => t + ch.charCodeAt(0), 0) % PALETTE.length];
 });
-const logo = computed(() => airlineLogoUrl(props.code, 120));
-const broken = ref(false);
-watch(() => props.code, () => (broken.value = false));
+// 1) logo Wikimedia connu, 2) banque de logos Aviasales (presque toutes les compagnies), 3) pastille.
+const sources = computed(() => [airlineLogoUrl(props.code, 120), props.code ? `https://pics.avs.io/120/120/${props.code.toUpperCase()}.png` : null].filter(Boolean));
+const attempt = ref(0);
+const logo = computed(() => sources.value[attempt.value] ?? null);
+const broken = computed(() => !logo.value);
+watch(() => props.code, () => (attempt.value = 0));
 </script>
 
 <template>
     <span v-if="logo && !broken" class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-100 bg-white p-0.5" :class="size">
-        <img :src="logo" :alt="code" class="max-h-full max-w-full object-contain" loading="lazy" @error="broken = true" />
+        <img :src="logo" :alt="code" class="max-h-full max-w-full object-contain" loading="lazy" @error="attempt++" />
     </span>
     <span v-else class="inline-flex shrink-0 items-center justify-center rounded-lg font-extrabold tracking-wide text-white" :class="[size, color]">
         {{ (code || '✈').toUpperCase().slice(0, 3) }}

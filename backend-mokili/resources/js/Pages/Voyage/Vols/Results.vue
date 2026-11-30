@@ -135,6 +135,15 @@ const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
 const dayText = (iso) => (iso ? new Date(`${day(iso)}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '');
 const shift = (iso, n) => { const d = new Date(`${day(iso)}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const today = new Date().toISOString().slice(0, 10);
+// Bandeau des dates facon Skyscanner : 3 jours avant / apres la date choisie.
+const dateStrip = computed(() => {
+    if (isMulti.value || !props.search.depart_date) return [];
+    return [-3, -2, -1, 0, 1, 2, 3].map((n) => {
+        const iso = shift(props.search.depart_date, n);
+        const d = new Date(`${iso}T12:00:00`);
+        return { n, iso, past: iso < today, week: d.toLocaleDateString('fr-FR', { weekday: 'short' }), label: d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) };
+    });
+});
 
 // Aucun resultat : le client demande ce billet a la billetterie MOKILI
 // (email pre-rempli avec le trajet, les dates et les voyageurs).
@@ -212,8 +221,8 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
 
                 <section class="border-b pb-5">
                     <p class="mb-2 text-base font-bold text-navy-900">Escales</p>
-                    <label v-for="g in stopStats" :key="g.key" class="flex cursor-pointer items-start gap-3 py-1.5" :class="!g.count && 'cursor-not-allowed opacity-50'">
-                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-sky-600 focus:ring-sky-500" :checked="f.stops.includes(g.key)" :disabled="!g.count" @change="toggle(f.stops, g.key)" />
+                    <label v-for="g in stopStats.filter((x) => x.count)" :key="g.key" class="flex cursor-pointer items-start gap-3 py-1.5">
+                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-navy-900 focus:ring-gold-500" :checked="f.stops.includes(g.key)" :disabled="!g.count" @change="toggle(f.stops, g.key)" />
                         <span>
                             <span class="block text-navy-900">{{ g.label }}</span>
                             <span class="text-xs text-navy-500">{{ g.from != null ? `a partir de ${fmt(g.from)}` : 'Aucun' }}</span>
@@ -224,7 +233,7 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
                 <section class="border-b pb-5">
                     <p class="mb-2 text-base font-bold text-navy-900">Bagages</p>
                     <label class="flex cursor-pointer items-center gap-3 py-1">
-                        <input v-model="f.baggage" type="checkbox" class="h-5 w-5 rounded border-navy-300 text-sky-600 focus:ring-sky-500" />
+                        <input v-model="f.baggage" type="checkbox" class="h-5 w-5 rounded border-navy-300 text-navy-900 focus:ring-gold-500" />
                         <span class="text-navy-900">🧳 Bagage en soute inclus</span>
                     </label>
                 </section>
@@ -232,20 +241,20 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
                 <section class="border-b pb-5">
                     <p class="mb-1 text-base font-bold text-navy-900">Heure de depart (aller)</p>
                     <p class="mb-2 text-xs text-navy-500">{{ String(f.depFrom).padStart(2, '0') }}:00 - {{ f.depTo === 24 ? '23:59' : String(f.depTo).padStart(2, '0') + ':00' }}</p>
-                    <input v-model.number="f.depFrom" type="range" min="0" max="24" step="1" class="w-full accent-sky-600" @input="f.depFrom > f.depTo && (f.depTo = f.depFrom)" />
-                    <input v-model.number="f.depTo" type="range" min="0" max="24" step="1" class="w-full accent-sky-600" @input="f.depTo < f.depFrom && (f.depFrom = f.depTo)" />
+                    <input v-model.number="f.depFrom" type="range" min="0" max="24" step="1" class="w-full accent-navy-900" @input="f.depFrom > f.depTo && (f.depTo = f.depFrom)" />
+                    <input v-model.number="f.depTo" type="range" min="0" max="24" step="1" class="w-full accent-navy-900" @input="f.depTo < f.depFrom && (f.depFrom = f.depTo)" />
                 </section>
 
                 <section class="border-b pb-5">
                     <p class="mb-1 text-base font-bold text-navy-900">Duree du voyage</p>
                     <p class="mb-2 text-xs text-navy-500">Jusqu'a {{ duration(f.maxDuration ?? maxDur) }}</p>
-                    <input :value="f.maxDuration ?? maxDur" type="range" :min="60" :max="maxDur" step="15" class="w-full accent-sky-600" @input="f.maxDuration = Number($event.target.value) >= maxDur ? null : Number($event.target.value)" />
+                    <input :value="f.maxDuration ?? maxDur" type="range" :min="60" :max="maxDur" step="15" class="w-full accent-navy-900" @input="f.maxDuration = Number($event.target.value) >= maxDur ? null : Number($event.target.value)" />
                 </section>
 
                 <section v-if="layoverStats.length" class="border-b pb-5">
                     <p class="mb-2 text-base font-bold text-navy-900">Aeroports d'escale</p>
                     <label v-for="l in layoverStats" :key="l.code" class="flex cursor-pointer items-start gap-3 py-1.5">
-                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-sky-600 focus:ring-sky-500" :checked="!f.noLayover.includes(l.code)" @change="toggle(f.noLayover, l.code)" />
+                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-navy-900 focus:ring-gold-500" :checked="!f.noLayover.includes(l.code)" @change="toggle(f.noLayover, l.code)" />
                         <span>
                             <span class="block text-navy-900">{{ l.name }} ({{ l.code }})</span>
                             <span class="text-xs text-navy-500">{{ l.from != null ? `a partir de ${fmt(l.from)}` : '—' }}</span>
@@ -256,7 +265,7 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
                 <section v-if="airlineStats.length" class="pb-5">
                     <p class="mb-2 text-base font-bold text-navy-900">Compagnies</p>
                     <label v-for="a in airlineStats" :key="a.code" class="flex cursor-pointer items-start gap-3 py-1.5">
-                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-sky-600 focus:ring-sky-500" :checked="!f.noAirline.includes(a.code)" @change="toggle(f.noAirline, a.code)" />
+                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-navy-300 text-navy-900 focus:ring-gold-500" :checked="!f.noAirline.includes(a.code)" @change="toggle(f.noAirline, a.code)" />
                         <span>
                             <span class="block text-navy-900">{{ a.name }}</span>
                             <span class="text-xs text-navy-500">{{ a.from != null ? `a partir de ${fmt(a.from)}` : '—' }}</span>
@@ -271,6 +280,21 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
 
             <!-- Resultats -->
             <div class="min-w-0 space-y-3">
+                <!-- Dates proches (facon Skyscanner) -->
+                <div v-if="dateStrip.length" class="flex overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(5,15,33,0.06)]">
+                    <button
+                        v-for="d in dateStrip"
+                        :key="d.iso"
+                        type="button"
+                        class="min-w-[88px] flex-1 border-b-4 px-2 py-2.5 text-center transition disabled:cursor-not-allowed disabled:opacity-40"
+                        :class="d.n === 0 ? 'border-gold-500 bg-navy-900 text-white' : 'border-transparent text-navy-700 hover:bg-navy-50'"
+                        :disabled="d.past"
+                        @click="d.n !== 0 && moveDepart(d.n)"
+                    >
+                        <span class="block text-[11px] uppercase tracking-wide" :class="d.n === 0 ? 'text-gold-400' : 'text-navy-400'">{{ d.week }}</span>
+                        <span class="block text-sm font-bold">{{ d.label }}</span>
+                    </button>
+                </div>
                 <div class="grid grid-cols-2 gap-2 lg:hidden">
                     <button type="button" class="rounded-lg bg-white py-2.5 text-sm font-bold text-navy-900 shadow-sm" @click="showFilters = !showFilters">Filtrer{{ activeFilters ? ' •' : '' }}</button>
                     <select v-model="f.sort" class="rounded-lg border-0 bg-white py-2.5 text-center text-sm font-bold text-navy-900 shadow-sm">

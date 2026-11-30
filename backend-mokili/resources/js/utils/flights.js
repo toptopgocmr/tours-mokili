@@ -2,7 +2,7 @@
 // les horaires fournisseurs sont deja exprimes en heure locale).
 
 export const money = (amount, currency = 'XAF') =>
-    `${Number(amount ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} ${currency}`;
+    `${Number(amount ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} ${!currency || currency === 'XAF' ? 'FCFA' : currency}`;
 
 export const hhmm = (iso) => (iso ? String(iso).slice(11, 16) : '');
 
@@ -22,7 +22,8 @@ export const duration = (minutes) => {
     if (!minutes) return '';
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
-    return `${h} h ${String(m).padStart(2, '0')}`;
+    if (!h) return `${m} min`;
+    return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
 };
 
 export const stopsLabel = (stops, via) =>

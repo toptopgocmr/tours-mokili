@@ -32,20 +32,21 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
 </script>
 
 <template>
-    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md">
+    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_2px_10px_rgba(5,15,33,0.06)] transition hover:border-navy-200 hover:shadow-[0_6px_20px_rgba(5,15,33,0.12)]">
         <div class="grid md:grid-cols-[1fr_210px]">
             <!-- Trajets -->
             <div class="p-4 sm:p-5">
                 <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 pr-8 md:pr-0">
-                    <p class="text-xs font-bold text-navy-900">{{ airlinesLabel(offer) }}<span v-if="operatedBy" class="font-normal text-navy-500"> · {{ operatedBy }}</span></p>
+                    <p class="text-sm font-bold text-navy-900">{{ airlinesLabel(offer) }}<span v-if="operatedBy" class="font-normal text-navy-500"> · {{ operatedBy }}</span></p>
                     <span v-for="b in badges" :key="b" class="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">{{ b }}</span>
                 </div>
 
                 <div v-for="(s, i) in offer.slices" :key="i" class="grid grid-cols-[40px_auto_1fr_auto] items-center gap-x-3 py-2 sm:gap-x-5">
-                    <AirlineLogo :code="sliceCode(s)" size="h-9 w-9 text-[10px]" />
+                    <AirlineLogo :code="sliceCode(s)" size="h-10 w-10 text-[10px]" />
                     <div class="text-right">
                         <p class="text-lg font-bold leading-tight text-navy-900 sm:text-xl">{{ hhmm(s.departure_at) }}</p>
-                        <p class="text-sm text-navy-500">{{ s.origin }}</p>
+                        <p class="text-sm font-semibold text-navy-700">{{ s.origin }}</p>
+                        <p class="max-w-[110px] truncate text-[11px] text-navy-400">{{ city(s.origin) }}</p>
                     </div>
                     <div class="min-w-0 text-center">
                         <p class="text-xs text-navy-500">{{ duration(s.duration_minutes) }}</p>
@@ -57,7 +58,7 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
                             </div>
                         </div>
                         <p class="truncate text-xs">
-                            <span :class="s.stops ? 'text-rose-600' : 'font-semibold text-emerald-600'">{{ stopsText(s) }}</span>
+                            <span class="rounded-full px-2 py-0.5 font-semibold" :class="s.stops ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'">{{ stopsText(s) }}</span>
                             <span v-if="stopCodes(s).length" class="text-navy-500">{{ ' ' + stopCodes(s).join(', ') }}</span>
                         </p>
                     </div>
@@ -65,7 +66,8 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
                         <p class="text-lg font-bold leading-tight text-navy-900 sm:text-xl">
                             {{ hhmm(s.arrival_at) }}<sup v-if="dayOffset(s.departure_at, s.arrival_at) > 0" class="ml-0.5 text-[10px] font-bold">+{{ dayOffset(s.departure_at, s.arrival_at) }}</sup>
                         </p>
-                        <p class="text-sm text-navy-500">{{ s.destination }}</p>
+                        <p class="text-sm font-semibold text-navy-700">{{ s.destination }}</p>
+                        <p class="max-w-[110px] truncate text-[11px] text-navy-400">{{ city(s.destination) }}</p>
                     </div>
                 </div>
 
@@ -91,9 +93,9 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
                 </button>
                 <div>
                     <p class="text-xs text-navy-500">{{ adult && (offer.passengers.length > 1 || adult.count > 1) ? `${money(adult.unit_amount, offer.currency)} / adulte` : 'Total, taxes incluses' }}</p>
-                    <p class="whitespace-nowrap text-xl font-extrabold text-navy-900 sm:text-2xl">{{ money(offer.total_amount, offer.currency) }}</p>
+                    <p class="whitespace-nowrap text-2xl font-extrabold text-navy-900">{{ money(offer.total_amount, offer.currency) }}</p>
                 </div>
-                <Link v-if="selectable" :href="`/voyage/vols/offres/${offer.uuid}`" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-700">
+                <Link v-if="selectable" :href="`/voyage/vols/offres/${offer.uuid}`" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 py-3 text-sm font-bold text-navy-900 shadow-sm transition hover:bg-gold-400">
                     Selectionner <span aria-hidden="true">→</span>
                 </Link>
             </div>
