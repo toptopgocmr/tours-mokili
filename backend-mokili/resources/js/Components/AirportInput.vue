@@ -10,6 +10,8 @@ const props = defineProps({
     initialLabel: { type: String, default: '' },
     suggestions: { type: Array, default: () => [] },
     error: { type: String, default: '' },
+    // Titre affiche au-dessus des suggestions (ex. « Destinations depuis Brazzaville »)
+    suggestionsTitle: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue', 'picked']);
 
@@ -17,6 +19,7 @@ const text = ref(props.initialLabel || props.modelValue || '');
 const results = ref([]);
 const open = ref(false);
 const highlighted = ref(0);
+const showingSuggestions = ref(false);
 let timer = null;
 
 watch(() => props.initialLabel, (v) => { if (v && !text.value) text.value = v; });
@@ -27,6 +30,7 @@ const fetch = (q) => {
         try {
             const { data } = await axios.get('/voyage/vols/aeroports', { params: { q } });
             results.value = data;
+            showingSuggestions.value = false;
             highlighted.value = 0;
         } catch {
             results.value = [];
@@ -38,14 +42,26 @@ const onInput = () => {
     open.value = true;
     emit('update:modelValue', '');
     if (text.value.trim().length >= 1) fetch(text.value.trim());
-    else results.value = props.suggestions;
+    else useSuggestions();
+};
+
+const useSuggestions = () => {
+    results.value = props.suggestions;
+    showingSuggestions.value = props.suggestions.length > 0;
+    highlighted.value = 0;
 };
 
 const onFocus = () => {
     open.value = true;
-    if (!results.value.length) results.value = props.suggestions.length ? props.suggestions : [];
+    // Champ vide (ou valeur deja choisie) : on propose les suggestions
+    if (props.suggestions.length && (!text.value.trim() || props.modelValue)) useSuggestions();
     if (!results.value.length) fetch('');
 };
+
+// Nouvelles suggestions (ex. destinations d'un autre aeroport de depart)
+watch(() => props.suggestions, () => {
+    if (open.value && (!text.value.trim() || props.modelValue)) useSuggestions();
+});
 
 const pick = (a) => {
     text.value = `${a.city} (${a.iata_code})`;
@@ -83,7 +99,8 @@ onBeforeUnmount(() => clearTimeout(timer));
             @keydown="onKey"
         />
         <p v-if="error" class="mt-1 text-xs text-red-600">{{ error }}</p>
-        <ul v-if="open && results.length" class="absolute z-30 mt-1 max-h-72 w-full min-w-[260px] overflow-auto rounded-xl border bg-white py-1 shadow-lg">
+        <ul v-if="open && results.length" class="absolute z-30 mt-1 max-h-80 w-full min-w-[260px] overflow-auto rounded-xl border bg-white py-1 shadow-lg">
+            <li v-if="showingSuggestions && suggestionsTitle" class="sticky top-0 z-10 border-b bg-navy-900 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gold-400">{{ suggestionsTitle }}</li>
             <li
                 v-for="(a, i) in results"
                 :key="a.iata_code"
@@ -95,7 +112,10 @@ onBeforeUnmount(() => clearTimeout(timer));
                     <span class="font-semibold text-navy-900">{{ a.city }}</span>
                     <span class="block text-xs text-navy-500">{{ a.name }}<span v-if="a.country_name"> · {{ a.country_name }}</span></span>
                 </span>
-                <span class="rounded bg-navy-900 px-1.5 py-0.5 text-xs font-bold text-white">{{ a.iata_code }}</span>
+                <span class="flex shrink-0 flex-col items-end gap-0.5">
+                    <span class="rounded bg-navy-900 px-1.5 py-0.5 text-xs font-bold text-white">{{ a.iata_code }}</span>
+                    <span v-if="a.price_from" class="text-[11px] font-semibold text-gold-600">dès {{ Number(a.price_from).toLocaleString('fr-FR') }} {{ !a.currency || a.currency === 'XAF' ? 'FCFA' : a.currency }}</span>
+                </span>
             </li>
         </ul>
     </div>

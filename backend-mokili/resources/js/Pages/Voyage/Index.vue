@@ -312,10 +312,10 @@ const cardSubtitle = (offer) => {
     <div class="mx-auto max-w-7xl px-6 py-10">
         <!-- Carte des parcours : destinations et moyens de transport depuis le pays de l'utilisateur -->
         <TravelNetworkMap
-            v-if="type === 'vol' || isRides"
+            v-if="isRides"
             class="mb-10"
-            :mode="isRides ? mode : ''"
-            :title="isRides ? 'Vos trajets en train, bus, canot et taxi' : 'Vos destinations sur la carte'"
+            :mode="mode"
+            title="Vos trajets en train, bus, canot et taxi"
         />
 
         <div v-if="type === 'vol'" class="mb-6 flex flex-wrap items-end justify-between gap-2">

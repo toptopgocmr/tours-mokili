@@ -51,8 +51,11 @@ watch(() => props.offer.total_amount, (v, old) => {
     if (old !== undefined && Number(v) !== Number(old)) priceChanged.value = true;
 });
 
-const submit = () => {
-    form.transform((d) => ({ ...d, expected_total: props.offer.total_amount }))
+// payLater = true : « Reserver sans payer » (le dossier attend dans « Mes reservations »).
+const payLater = ref(false);
+const submit = (later = false) => {
+    payLater.value = later;
+    form.transform((d) => ({ ...d, expected_total: props.offer.total_amount, pay_later: later ? 1 : 0 }))
         .post(`/voyage/vols/offres/${props.offer.uuid}/reserver`, { preserveScroll: true, preserveState: true });
 };
 
@@ -81,7 +84,7 @@ const rules = computed(() => props.offer.fare_rules ?? {});
             Le prix a ete mis a jour par la compagnie : <strong>{{ money(offer.total_amount, offer.currency) }}</strong>. Verifiez puis confirmez pour continuer.
         </div>
 
-        <form class="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]" @submit.prevent="submit">
+        <form class="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]" @submit.prevent="submit(false)">
             <div class="space-y-6">
                 <section v-for="(p, i) in form.passengers" :key="i" class="rounded-2xl border p-5">
                     <h2 class="font-semibold text-navy-900">Passager {{ i + 1 }} · {{ PAX_LABELS[p.type] }} {{ paxIndex(i) }}</h2>
@@ -180,9 +183,15 @@ const rules = computed(() => props.offer.fare_rules ?? {});
                 </label>
                 <p v-if="form.errors.accept_conditions" class="text-xs text-red-600">{{ form.errors.accept_conditions }}</p>
                 <button type="submit" class="btn-gold w-full" :disabled="form.processing">
-                    {{ form.processing ? 'Verification du prix...' : 'Confirmer le prix et payer' }}
+                    {{ form.processing && !payLater ? 'Verification du prix...' : 'Confirmer le prix et payer' }}
                 </button>
-                <p class="text-center text-xs text-navy-500">Le prix est revalide aupres de la compagnie avant le paiement.</p>
+                <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                    {{ form.processing && payLater ? 'Enregistrement...' : 'Reserver maintenant, payer plus tard' }}
+                </button>
+                <p class="text-center text-xs text-navy-500">
+                    Le prix est revalide aupres de la compagnie avant le paiement. Sans paiement, votre dossier est garde dans
+                    <b>Mes reservations</b> : le billet est emis une fois paye.
+                </p>
             </aside>
         </form>
     </div>

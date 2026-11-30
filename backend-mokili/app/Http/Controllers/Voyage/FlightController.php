@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -55,6 +56,37 @@ class FlightController extends Controller
             ->get(['iata_code', 'name', 'city', 'country_code', 'country_name']);
 
         return response()->json($airports);
+    }
+
+    /**
+     * Destinations proposees dans le champ « Vers » au depart d'un aeroport :
+     * d'abord celles qui ont un tarif (prix « des »), puis les grandes destinations.
+     */
+    public function destinations(Request $request): JsonResponse
+    {
+        $from = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $request->query('from', 'BZV')));
+        $from = strlen($from) === 3 ? $from : 'BZV';
+        $origin = Airport::lookup($from);
+
+        $prices = DB::table('flight_fares')->where('is_active', true)->where('origin', $from)
+            ->where(fn ($w) => $w->whereNull('valid_to')->orWhereDate('valid_to', '>=', now()))
+            ->selectRaw('destination, min(base_fare + taxes) as price, max(currency) as currency')
+            ->groupBy('destination')->get()->keyBy('destination');
+
+        $columns = ['iata_code', 'name', 'city', 'country_code', 'country_name'];
+        $withFares = Airport::query()->active()->whereIn('iata_code', $prices->keys())->orderByDesc('popularity')->limit(15)->get($columns);
+        $popular = Airport::query()->active()->where('iata_code', '!=', $from)->whereNotIn('iata_code', $withFares->pluck('iata_code'))
+            ->where('popularity', '>=', 40)->orderByDesc('popularity')->limit(max(0, 18 - $withFares->count()))->get($columns);
+
+        $destinations = $withFares->concat($popular)->map(fn (Airport $a) => $a->only($columns) + [
+            'price_from' => isset($prices[$a->iata_code]) ? (int) round($prices[$a->iata_code]->price) : null,
+            'currency' => $prices[$a->iata_code]->currency ?? null,
+        ])->values();
+
+        return response()->json([
+            'from' => ['iata_code' => $from, 'city' => $origin?->city ?? $from],
+            'destinations' => $destinations,
+        ]);
     }
 
     /** Programme des vols (departs / arrivees en direct, AirLabs). */
@@ -156,6 +188,13 @@ class FlightController extends Controller
             }
 
             return back()->with('error', $e->getMessage())->withInput();
+        }
+
+        // Reserver maintenant, payer plus tard : le dossier attend le paiement dans « Mes reservations ».
+        // Le prix sera revalide aupres de la compagnie au moment du paiement (beforePayment).
+        if ($request->boolean('pay_later')) {
+            return redirect()->route('voyage.vols.dossier', $flight)
+                ->with('success', "Reservation enregistree sans paiement. Dossier {$flight->reference} : payez quand vous voulez depuis « Mes reservations ». Le prix sera reverifie au moment du paiement et le billet emis apres paiement.");
         }
 
         return redirect()->route('checkout.show', $flight->booking_id)

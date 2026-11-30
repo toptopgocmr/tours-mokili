@@ -84,6 +84,7 @@ Route::prefix('voyage')->name('voyage.')->group(function () {
     Route::prefix('vols')->name('vols.')->group(function () {
         Route::get('/', fn () => redirect('/voyage?type=vol'))->name('home');
         Route::get('/aeroports', [FlightController::class, 'airports'])->middleware('throttle:60,1')->name('airports');
+        Route::get('/destinations', [FlightController::class, 'destinations'])->middleware('throttle:60,1')->name('destinations');
         Route::get('/horaires', [FlightController::class, 'schedules'])->middleware('throttle:30,1')->name('schedules');
         Route::get('/recherche', [FlightController::class, 'search'])->middleware('throttle:20,1')->name('search');
         Route::get('/resultats/{uuid}', [FlightController::class, 'results'])->name('results');
@@ -228,6 +229,8 @@ Route::prefix('fret')->name('fret.')->group(function () {
 
 // --- Shared checkout (Mobile Money multi-passerelles), any module ---
 Route::middleware('auth')->group(function () {
+    // Mes reservations : toutes les reservations du client (payees ou a payer plus tard).
+    Route::get('/mes-reservations', [\App\Http\Controllers\ReservationController::class, 'index'])->name('reservations.index');
     Route::get('/checkout/{booking}', [CheckoutController::class, 'show'])->name('checkout.show');
     // Mobile Money multi-passerelles (Peex, pawaPay, MaishaPay, Digitwace) :
     // plus de verification Peex prealable obligatoire, chaque passerelle

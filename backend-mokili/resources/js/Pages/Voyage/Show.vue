@@ -31,7 +31,8 @@ const duration = computed(() => {
     return props.offer.duration_label ?? '';
 });
 
-const submit = () => form.post(`/voyage/${props.offer.slug}/reserver`);
+// later = true : « Reserver sans payer » -> la reservation attend dans « Mes reservations ».
+const submit = (later = false) => form.transform((d) => ({ ...d, pay_later: later ? 1 : 0 })).post(`/voyage/${props.offer.slug}/reserver`);
 
 const MODE_COLORS = { train: 'bg-sky-700', bus: 'bg-emerald-600', canot: 'bg-cyan-600', bateau: 'bg-cyan-700', taxi: 'bg-amber-500' };
 const backHref = computed(() => {
@@ -153,7 +154,7 @@ const notePlaceholder = computed(() => ({
             </div>
 
             <!-- Recapitulatif -->
-            <form class="h-fit rounded-2xl border border-navy-100 bg-white md:sticky md:top-24" @submit.prevent="submit">
+            <form class="h-fit rounded-2xl border border-navy-100 bg-white md:sticky md:top-24" @submit.prevent="submit(false)">
                 <div class="border-b border-navy-100 px-6 py-4">
                     <h2 class="font-bold text-navy-900">Recapitulatif</h2>
                     <p class="text-sm text-navy-600">{{ offer.origin_city }} → {{ offer.destination_city }}</p>
@@ -185,6 +186,10 @@ const notePlaceholder = computed(() => ({
                     <button type="submit" class="mt-4 w-full rounded-full bg-sky-700 py-3 font-semibold text-white hover:bg-sky-800 disabled:opacity-50" :disabled="form.processing || seats === 0">
                         {{ seats === 0 ? 'Complet' : 'Continuer vers le paiement' }}
                     </button>
+                    <button v-if="seats > 0" type="button" class="mt-2 w-full rounded-full border-2 border-sky-700 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                        Reserver maintenant, payer plus tard
+                    </button>
+                    <p v-if="seats > 0" class="mt-2 text-center text-xs text-navy-500">Sans paiement, la place est garantie au moment ou vous payez (depuis « Mes reservations »).</p>
                     <p class="mt-3 text-center text-xs text-navy-500">Paiement Mobile Money securise : MTN MoMo, Airtel Money, Orange Money, M-Pesa…</p>
                 </div>
             </form>
@@ -227,7 +232,7 @@ const notePlaceholder = computed(() => ({
                 <button v-if="flightSearch" type="button" class="btn-gold w-full" @click="searchFlights">Voir les vols et reserver</button>
                 <Link v-else href="/voyage?type=vol" class="btn-gold block w-full text-center">Rechercher un vol</Link>
             </div>
-            <form v-else class="mt-6 space-y-4" @submit.prevent="submit">
+            <form v-else class="mt-6 space-y-4" @submit.prevent="submit(false)">
                 <div>
                     <label class="text-sm font-medium text-navy-900">Nombre de voyageurs</label>
                     <input v-model.number="form.quantity" type="number" min="1" max="20" class="mt-1 w-full rounded-lg border-gray-300" />
@@ -236,7 +241,10 @@ const notePlaceholder = computed(() => ({
                     <label class="text-sm font-medium text-navy-900">Notes (optionnel)</label>
                     <textarea v-model="form.notes" rows="3" class="mt-1 w-full rounded-lg border-gray-300"></textarea>
                 </div>
-                <button type="submit" class="btn-gold w-full" :disabled="form.processing">Reserver maintenant</button>
+                <button type="submit" class="btn-gold w-full" :disabled="form.processing">Reserver et payer</button>
+                <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                    Reserver maintenant, payer plus tard
+                </button>
                 <p class="text-center text-xs text-navy-500">
                     Paiement Mobile Money securise : MTN MoMo, Airtel Money, Orange Money, M-Pesa…
                 </p>

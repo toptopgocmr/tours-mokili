@@ -197,7 +197,9 @@ const checkout = (seg, q, p) => {
     return [...(section ? [section] : []), { label: seg[2] === 'recu' ? 'Recu' : 'Paiement' }];
 };
 
-const SECTIONS = { voyage, logement, voiture, tourisme, divertissement, marketplace, fret, annuaire, partenaires, checkout };
+const reservations = () => [{ label: 'Mes reservations' }];
+
+const SECTIONS = { 'mes-reservations': reservations, voyage, logement, voiture, tourisme, divertissement, marketplace, fret, annuaire, partenaires, checkout };
 
 const crumbs = computed(() => {
     const [path, qs = ''] = page.url.split('?');

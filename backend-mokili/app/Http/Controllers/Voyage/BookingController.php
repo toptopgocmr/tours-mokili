@@ -57,6 +57,12 @@ class BookingController extends Controller
             ]);
         });
 
+        // Reserver maintenant, payer plus tard : retrouvee dans « Mes reservations ».
+        if ($request->boolean('pay_later')) {
+            return redirect()->route('reservations.index')
+                ->with('success', "Reservation {$booking->reference} enregistree sans paiement. Payez quand vous voulez depuis cette page : votre place est garantie au moment du paiement.");
+        }
+
         return redirect()->route('checkout.show', $booking)
             ->with('success', 'Reservation creee. Verifiez votre portefeuille pour payer.');
     }

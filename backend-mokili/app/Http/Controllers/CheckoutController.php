@@ -54,6 +54,17 @@ class CheckoutController extends Controller
             return back()->withErrors(['gateway' => "La vente en ligne n'est plus proposee : prenez rendez-vous depuis l'annonce, le paiement se fait sur place."]);
         }
 
+        // Paiement differe d'un trajet (bus, train, canot...) : verifier qu'il est encore possible.
+        $offer = $booking->bookable;
+        if ($offer instanceof \App\Models\Voyage\TravelOffer && $offer->type === 'circuit' && $booking->status === 'awaiting_payment') {
+            if ($offer->departure_at && $offer->departure_at->isPast()) {
+                return back()->withErrors(['gateway' => 'Ce trajet est deja parti : cette reservation ne peut plus etre payee.']);
+            }
+            if ((int) $offer->seats_available < (int) $booking->quantity) {
+                return back()->withErrors(['gateway' => 'Il ne reste plus assez de places sur ce trajet. Choisissez un autre depart.']);
+            }
+        }
+
         try {
             $payment = $this->payments->collect(
                 $booking,

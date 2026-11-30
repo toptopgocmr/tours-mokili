@@ -52,7 +52,7 @@ const navLinks = [
                 <div class="flex items-center gap-2 sm:gap-3">
                     <template v-if="user">
                         <span class="hidden text-sm text-navy-700 lg:inline">Bonjour, {{ user.name }}</span>
-                        <Link href="/voyage/vols/mes-billets" class="hidden text-sm font-medium text-navy-700 hover:text-gold-600 lg:inline">Mes billets</Link>
+                        <Link href="/mes-reservations" class="hidden text-sm font-medium text-navy-700 hover:text-gold-600 lg:inline">Mes reservations</Link>
                         <span class="hidden items-center gap-3 md:flex">
                             <Link v-if="spaceLink" :href="spaceLink.href" class="btn-outline !px-4 !py-2 text-sm">
                                 {{ spaceLink.label }}
@@ -105,7 +105,7 @@ const navLinks = [
                 </div>
                 <div class="mt-4 grid gap-2 border-t pt-4">
                     <template v-if="user">
-                        <Link href="/voyage/vols/mes-billets" class="btn-outline w-full justify-center !py-2.5 text-sm">Mes billets</Link>
+                        <Link href="/mes-reservations" class="btn-outline w-full justify-center !py-2.5 text-sm">Mes reservations</Link>
                         <Link v-if="spaceLink" :href="spaceLink.href" class="btn-outline w-full justify-center !py-2.5 text-sm">{{ spaceLink.label }}</Link>
                         <Link href="/logout" method="post" as="button" class="btn-outline w-full justify-center !py-2.5 text-sm">Deconnexion</Link>
                     </template>
