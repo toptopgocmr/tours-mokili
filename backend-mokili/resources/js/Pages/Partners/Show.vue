@@ -89,13 +89,7 @@ const ctaLabel = computed(() => (isGarage.value ? 'Prendre rendez-vous' : 'Reser
     <Head :title="business.name" />
 
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <nav class="text-xs text-slate-500">
-            <Link href="/" class="hover:text-navy-900">Accueil</Link> ›
-            <Link :href="back[0]" class="hover:text-navy-900">{{ back[1] }}</Link> ›
-            <span class="text-slate-700">{{ business.name }}</span>
-        </nav>
-
-        <h1 class="mt-4 text-3xl font-extrabold text-navy-900 sm:text-5xl">{{ business.name }}</h1>
+        <h1 class="text-3xl font-extrabold text-navy-900 sm:text-5xl">{{ business.name }}</h1>
         <p class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
             <span class="font-medium text-emerald-700">{{ business.city }}</span>
             <span v-if="business.address || business.district">· {{ business.address || business.district }}</span>

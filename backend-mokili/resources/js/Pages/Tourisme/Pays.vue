@@ -41,10 +41,7 @@ const broken = ref([]);
 
     <PhotoHero class="px-4 pb-24 pt-10 text-white sm:pt-12">
         <div class="mx-auto max-w-6xl">
-            <nav class="text-xs text-white/80">
-                <Link href="/" class="hover:text-white">Accueil</Link> › <span class="text-white">Tourisme</span>
-            </nav>
-            <h1 class="mt-3 max-w-3xl text-3xl font-extrabold leading-tight drop-shadow sm:text-5xl">
+            <h1 class="max-w-3xl text-3xl font-extrabold leading-tight drop-shadow sm:text-5xl">
                 Ou voulez-vous <span class="text-gold-400">sortir</span> ?
             </h1>
             <p class="mt-2 max-w-2xl text-white/90">Choisissez un pays pour decouvrir ses sites touristiques, parcs, concerts, restaurants et sorties.</p>

@@ -6,8 +6,9 @@ import FlightSearchForm from '@/Components/FlightSearchForm.vue';
 import RideCard from '@/Components/RideCard.vue';
 import RideSearchBar from '@/Components/RideSearchBar.vue';
 import PhotoHero from '@/Components/PhotoHero.vue';
+import TravelNetworkMap from '@/Components/TravelNetworkMap.vue';
 import { dayHeading, RIDE_MODES, RIDE_PAGES, rideHour, rideMinutes, TIME_SLOTS } from '@/utils/rides';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { cityPhoto, PHOTO_CREDIT } from '@/utils/cityPhotos';
 import { computed, ref } from 'vue';
 
@@ -25,6 +26,11 @@ const props = defineProps({
     dayPrices: { type: Object, default: () => ({}) },
     popularRoutes: { type: Array, default: () => [] },
 });
+// Vol choisi depuis la carte des parcours (?origin=BZV&destination=CDG) : pre-remplit la recherche.
+const urlQuery = new URLSearchParams(usePage().url.split('?')[1] ?? '');
+const flightInitial = urlQuery.get('origin') ? { origin: urlQuery.get('origin'), destination: urlQuery.get('destination') ?? '' } : {};
+const flightLabels = urlQuery.get('origin') ? { origin: urlQuery.get('from_label') ?? '', destination: urlQuery.get('to_label') ?? '' } : {};
+
 const MODE_PLURAL = { bus: 'bus', train: 'trains', canot: 'canots rapides', bateau: 'bateaux', taxi: 'taxis' };
 const routeTitle = computed(() => (from.value && destination.value ? `Horaires des ${MODE_PLURAL[mode.value] ?? 'trajets'} ${from.value} → ${destination.value}` : null));
 const popularTitle = computed(() => `Decouvrez nos trajets ${mode.value ? `en ${MODE_PLURAL[mode.value] ?? mode.value} ` : ''}les plus populaires aux prix les plus bas`);
@@ -235,7 +241,7 @@ const cardSubtitle = (offer) => {
             </div>
             <!-- VOLS : moteur de billetterie aerienne -->
             <div v-if="type === 'vol'" class="mt-3">
-                <FlightSearchForm :cabins="cabins" :suggestions="popularAirports">
+                <FlightSearchForm :cabins="cabins" :suggestions="popularAirports" :initial="flightInitial" :labels="flightLabels">
                     <template #extra>
                         <Link
                             href="/voyage/vols/horaires"
@@ -304,6 +310,14 @@ const cardSubtitle = (offer) => {
     </template>
 
     <div class="mx-auto max-w-7xl px-6 py-10">
+        <!-- Carte des parcours : destinations et moyens de transport depuis le pays de l'utilisateur -->
+        <TravelNetworkMap
+            v-if="type === 'vol' || isRides"
+            class="mb-10"
+            :mode="isRides ? mode : ''"
+            :title="isRides ? 'Vos trajets en train, bus, canot et taxi' : 'Vos destinations sur la carte'"
+        />
+
         <div v-if="type === 'vol'" class="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
                 <h2 class="text-xl font-bold text-navy-900">Offres vols du moment</h2>

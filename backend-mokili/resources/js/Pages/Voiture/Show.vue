@@ -216,14 +216,7 @@ const CONDITIONS = [
     <Head :title="vehicle.title" />
 
     <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <nav class="text-xs text-[#006ce4]">
-            <Link href="/" class="hover:underline">Accueil</Link> ›
-            <Link href="/voiture" class="hover:underline">Voitures</Link> ›
-            <Link :href="`/voiture?type=${v.offer_type}`" class="hover:underline">{{ v.offer_type_label }}</Link> ›
-            <span class="text-slate-500">{{ v.title }}</span>
-        </nav>
-
-        <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ v.offer_type_label }}</span>
                 <h1 class="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">{{ v.title }}</h1>

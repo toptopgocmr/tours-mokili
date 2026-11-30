@@ -46,8 +46,12 @@ class FlightController extends Controller
                 ->orWhere('city', 'like', '%'.$q.'%')
                 ->orWhere('name', 'like', '%'.$q.'%')
                 ->orWhere('country_name', 'like', $q.'%')))
+            // Code IATA exact d'abord (ex. "CDG"), puis ville exacte, puis popularite.
+            ->when($q !== '', fn ($query) => $query
+                ->orderByRaw('iata_code = ? desc', [strtoupper($q)])
+                ->orderByRaw('city = ? desc', [$q]))
             ->orderByDesc('popularity')
-            ->limit(12)
+            ->limit(15)
             ->get(['iata_code', 'name', 'city', 'country_code', 'country_name']);
 
         return response()->json($airports);

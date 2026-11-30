@@ -78,16 +78,8 @@ const submit = () => {
 
     <div class="bg-white">
         <div class="mx-auto max-w-6xl px-4 py-5">
-            <!-- Fil d'ariane -->
-            <nav class="text-xs text-[#006ce4]">
-                <Link href="/" class="hover:underline">Accueil</Link> ›
-                <Link href="/logement" class="hover:underline">Logements</Link> ›
-                <Link :href="`/logement?city=${encodeURIComponent(listing.city)}`" class="hover:underline">{{ listing.city }}</Link> ›
-                <span class="text-slate-500">{{ listing.title }}</span>
-            </nav>
-
-            <!-- Onglets -->
-            <div class="mt-4 flex gap-1 overflow-x-auto border-b">
+            <!-- Onglets (le fil d'Ariane est dans MainLayout) -->
+            <div class="flex gap-1 overflow-x-auto border-b">
                 <button v-for="[id, t] in tabs" :key="id" type="button" class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium text-slate-700 hover:border-[#006ce4] hover:text-[#006ce4]" @click="go(id)">{{ t }}</button>
             </div>
 

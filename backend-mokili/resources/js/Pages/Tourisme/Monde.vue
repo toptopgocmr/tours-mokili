@@ -40,12 +40,7 @@ const broken = ref([]);
 
     <PhotoHero class="px-4 pb-24 pt-10 text-white sm:pt-12">
         <div class="mx-auto max-w-6xl">
-            <nav class="text-xs text-white/80">
-                <Link href="/" class="hover:text-white">Accueil</Link> ›
-                <Link href="/tourisme" class="hover:text-white">Tourisme</Link> ›
-                <span class="text-white">{{ country ? country.name : 'Le monde' }}</span>
-            </nav>
-            <div class="mt-2 flex items-center gap-3">
+            <div class="flex items-center gap-3">
                 <img v-if="country" :src="country.flag" :alt="country.name" class="h-9 w-14 rounded object-cover shadow ring-1 ring-white/40" />
                 <h1 class="text-3xl font-extrabold drop-shadow sm:text-4xl">{{ country ? `Decouvrez : ${country.name}` : 'Decouvrez le monde' }}</h1>
             </div>

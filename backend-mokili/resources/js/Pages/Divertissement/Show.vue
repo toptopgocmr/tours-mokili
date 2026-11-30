@@ -36,13 +36,7 @@ const buy = () => form.post(`/divertissement/${props.event.slug}/billets`);
 <template>
     <Head :title="event.title" />
     <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <nav v-if="venue" class="text-xs text-slate-500">
-            <Link href="/divertissement?tab=cinema" class="hover:text-navy-900">Tourisme</Link> ›
-            <Link :href="`/partenaires/${venue.slug}#programme`" class="hover:text-navy-900">{{ venue.name }}</Link> ›
-            <span class="text-slate-700">{{ event.title }}</span>
-        </nav>
-
-        <div class="mt-4 grid gap-8 md:grid-cols-[260px_1fr]">
+        <div class="grid gap-8 md:grid-cols-[260px_1fr]">
             <div class="overflow-hidden rounded-2xl">
                 <ListingImage :src="event.image_url" fallback-class="bg-purple-700 text-xl font-semibold" class="h-80 md:h-96">{{ event.title }}</ListingImage>
             </div>

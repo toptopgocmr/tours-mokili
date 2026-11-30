@@ -66,13 +66,7 @@ const excursion = 'https://wa.me/?text=' + encodeURIComponent("Bonjour MOKILI TO
     <!-- En-tete facon Boas -->
     <section class="bg-gradient-to-b from-emerald-50 via-white to-white px-4 pb-8 pt-8">
         <div class="mx-auto max-w-6xl">
-            <nav class="text-xs text-slate-500">
-                <Link href="/" class="hover:text-navy-900">Accueil</Link> ›
-                <Link href="/tourisme" class="hover:text-navy-900">Tourisme</Link> ›
-                <Link href="/divertissement" class="hover:text-navy-900">Congo-Brazzaville</Link>
-                <template v-if="tab"> › <span class="text-slate-700">{{ tabs[tab] }}</span></template>
-            </nav>
-            <div class="mt-4 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                     <img src="https://flagcdn.com/w40/cg.png" alt="" class="h-3 w-4 rounded-sm object-cover" />
                     Congo-Brazzaville · {{ tab ? tabs[tab] : 'Toutes les sorties' }}

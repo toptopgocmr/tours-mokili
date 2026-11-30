@@ -6,13 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Airport extends Model
 {
-    protected $fillable = ['iata_code', 'name', 'city', 'country_code', 'country_name', 'timezone', 'is_active', 'popularity'];
+    protected $fillable = ['iata_code', 'name', 'city', 'country_code', 'country_name', 'timezone', 'is_active', 'popularity',
+        'latitude', 'longitude', 'airport_type', 'has_scheduled_flights'];
 
     protected $appends = ['label'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'is_active' => 'boolean',
+            'has_scheduled_flights' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
     }
 
     public function scopeActive($query)

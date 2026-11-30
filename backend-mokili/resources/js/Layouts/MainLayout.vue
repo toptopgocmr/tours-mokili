@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import LogoMark from '@/Components/LogoMark.vue';
 import ServiceIcon from '@/Components/ServiceIcon.vue';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
@@ -115,6 +116,9 @@ const navLinks = [
                 </div>
             </div>
         </header>
+
+        <!-- Fil d'Ariane de tous les services : Accueil › Voyage › Vols, Accueil › Logement › ... -->
+        <Breadcrumb />
 
         <div v-if="flash.success" class="bg-green-50 px-6 py-2 text-center text-sm text-green-700">
             {{ flash.success }}
