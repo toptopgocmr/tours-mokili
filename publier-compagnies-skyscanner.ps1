@@ -12,7 +12,7 @@ $fichiers = @(
 
 git add -A -- $fichiers
 if ($LASTEXITCODE -ne 0) { Write-Host "git add a echoue" -ForegroundColor Red; exit 1 }
-git commit -m "Vols : Canadian Airways Congo et Brazza Airlines sur les lignes interieures ; resultats au style Skyscanner"
+git commit -m "Vols : separation des heures facon Skyscanner (duree, trait + avion, escales)"
 if ($LASTEXITCODE -ne 0) { Write-Host "Rien a publier (deja envoye ?)" -ForegroundColor Yellow }
 git push origin main
 if ($LASTEXITCODE -ne 0) {

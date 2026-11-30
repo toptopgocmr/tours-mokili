@@ -48,18 +48,19 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
                         <p class="text-sm font-semibold text-navy-700">{{ s.origin }}</p>
                         <p class="max-w-[110px] truncate text-[11px] text-navy-400">{{ city(s.origin) }}</p>
                     </div>
-                    <div class="min-w-0 text-center">
+                    <!-- Separation des heures facon Skyscanner : duree, trait fin + avion, escales en points rouges -->
+                    <div class="min-w-0 px-1 text-center">
                         <p class="text-xs text-navy-500">{{ duration(s.duration_minutes) }}</p>
-                        <div class="relative my-1.5 flex items-center">
-                            <div class="h-px flex-1 bg-navy-300" />
-                            <span class="-ml-0.5 text-[10px] leading-none text-navy-400">✈</span>
-                            <div class="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center gap-3 pr-3">
-                                <span v-for="(c, k) in stopCodes(s)" :key="k" class="h-1.5 w-1.5 rounded-full bg-rose-600 ring-2 ring-white" />
+                        <div class="relative my-1 flex items-center">
+                            <div class="h-px flex-1 bg-navy-400" />
+                            <svg class="-ml-px h-3.5 w-3.5 shrink-0 rotate-90 text-navy-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" /></svg>
+                            <div class="absolute inset-y-0 left-0 right-4 flex items-center justify-evenly">
+                                <span v-for="(c, k) in stopCodes(s)" :key="k" class="h-2 w-2 rounded-full bg-rose-600 ring-2 ring-white" :title="c" />
                             </div>
                         </div>
                         <p class="truncate text-xs">
-                            <span class="rounded-full px-2 py-0.5 font-semibold" :class="s.stops ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'">{{ stopsText(s) }}</span>
-                            <span v-if="stopCodes(s).length" class="text-navy-500">{{ ' ' + stopCodes(s).join(', ') }}</span>
+                            <span :class="s.stops ? 'text-rose-600' : 'font-semibold text-emerald-600'">{{ stopsText(s) }}</span>
+                            <span v-if="stopCodes(s).length" class="text-rose-600">{{ ' ' + stopCodes(s).join(', ') }}</span>
                         </p>
                     </div>
                     <div>
