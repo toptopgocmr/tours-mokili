@@ -213,12 +213,26 @@ const crumbs = computed(() => {
 </script>
 
 <template>
-    <nav v-if="crumbs.length" aria-label="Fil d'Ariane" class="border-b border-navy-50 bg-white">
-        <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1.5 gap-y-0.5 px-4 py-2 text-xs text-slate-500 sm:px-6">
-            <li v-for="(c, i) in crumbs" :key="i" class="flex items-center gap-1.5">
-                <span v-if="i > 0" aria-hidden="true">›</span>
-                <Link v-if="c.href" :href="c.href" class="hover:text-navy-900">{{ c.label }}</Link>
-                <span v-else class="max-w-[60vw] truncate font-medium text-slate-700" aria-current="page">{{ c.label }}</span>
+    <nav v-if="crumbs.length" aria-label="Fil d'Ariane" class="border-b border-gold-500/30 bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900">
+        <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1 px-4 py-2 text-[13px] sm:px-6">
+            <li v-for="(c, i) in crumbs" :key="i" class="flex items-center gap-1">
+                <!-- Separateur dore -->
+                <svg v-if="i > 0" class="h-3.5 w-3.5 shrink-0 text-gold-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.17 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                </svg>
+                <Link
+                    v-if="c.href"
+                    :href="c.href"
+                    class="flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium text-white/80 transition hover:bg-white/10 hover:text-gold-400"
+                >
+                    <!-- Maison pour « Accueil » -->
+                    <svg v-if="i === 0" class="h-3.5 w-3.5 text-gold-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M10.7 2.3a1 1 0 0 0-1.4 0l-7 7A1 1 0 0 0 3 11h1v6a1 1 0 0 0 1 1h3.5v-4.5h3V18H15a1 1 0 0 0 1-1v-6h1a1 1 0 0 0 .7-1.7l-7-7Z" />
+                    </svg>
+                    {{ c.label }}
+                </Link>
+                <!-- Page courante : pastille doree -->
+                <span v-else class="max-w-[60vw] truncate rounded-full bg-gold-500 px-3 py-0.5 font-semibold text-navy-900 shadow-sm" aria-current="page">{{ c.label }}</span>
             </li>
         </ol>
     </nav>
