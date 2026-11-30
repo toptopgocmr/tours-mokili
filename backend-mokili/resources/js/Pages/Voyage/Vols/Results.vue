@@ -136,6 +136,20 @@ const dayText = (iso) => (iso ? new Date(`${day(iso)}T12:00:00`).toLocaleDateStr
 const shift = (iso, n) => { const d = new Date(`${day(iso)}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const today = new Date().toISOString().slice(0, 10);
 
+// Aucun resultat : le client demande ce billet a la billetterie MOKILI
+// (email pre-rempli avec le trajet, les dates et les voyageurs).
+const external = computed(() => {
+    const s = props.search;
+    if (isMulti.value || !s.origin || !s.destination || !s.depart_date) return null;
+    const dep = day(s.depart_date);
+    const ret = day(s.return_date);
+    const pax = (s.adults ?? 1) + (s.children ?? 0);
+    const trip = `${city(s.origin)} (${s.origin}) -> ${city(s.destination)} (${s.destination}), depart ${dep}${ret ? `, retour ${ret}` : ''}, ${pax} voyageur(s)`;
+    return {
+        mail: `mailto:contact@mokilitour.com?subject=${encodeURIComponent(`Demande de billet : ${s.origin} - ${s.destination}`)}&body=${encodeURIComponent(`Bonjour MOKILI TOUR,\n\nJe souhaite un billet d'avion :\n${trip}.\n\nMerci de me proposer un prix.\n`)}`,
+    };
+});
+
 const searching = ref(false);
 const research = (overrides = {}) => router.get('/voyage/vols/recherche', {
     trip_type: props.search.trip_type,
@@ -335,6 +349,13 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
                         <a href="/#contact" class="font-semibold text-gold-600 hover:underline">contactez la billetterie</a>.
                     </p>
                     <button type="button" class="btn-gold mt-4" @click="showForm = true">Modifier la recherche</button>
+
+                    <!-- Demander ce billet a la billetterie MOKILI -->
+                    <div v-if="external" class="mt-8 border-t pt-6">
+                        <p class="font-semibold text-navy-900">Nos agents peuvent vous trouver ce vol</p>
+                        <p class="mt-1 text-sm text-navy-600">Envoyez-nous votre demande : nous vous repondons avec un prix et vous reservons le billet.</p>
+                        <a :href="external.mail" class="mt-4 inline-flex items-center gap-2 rounded-full bg-navy-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-navy-800">📩 Demander ce billet a MOKILI</a>
+                    </div>
                 </div>
             </div>
         </div>
