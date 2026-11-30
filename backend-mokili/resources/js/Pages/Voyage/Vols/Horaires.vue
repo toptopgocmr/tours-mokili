@@ -4,8 +4,9 @@
 // statut et retards.
 import MainLayout from '@/Layouts/MainLayout.vue';
 import AirlineLogo from '@/Components/AirlineLogo.vue';
+import AirportInput from '@/Components/AirportInput.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 defineOptions({ layout: MainLayout });
 
@@ -16,29 +17,16 @@ const props = defineProps({
     flights: { type: Array, default: () => [] },
     error: { type: String, default: null },
     airports: { type: Object, default: () => ({}) },
-    airportList: { type: Array, default: () => [] },
+    // Raccourcis par continent : { Afrique: [{ iata_code, city, ... }], Europe: [...] }
+    hubs: { type: Object, default: () => ({}) },
+    selected: { type: Object, default: () => ({}) },
 });
 
-// Aeroports regroupes par pays (Congo en premier) pour les listes deroulantes.
-const groups = computed(() => {
-    const map = new Map();
-    for (const a of props.airportList) {
-        const k = a.country_name || 'Autres';
-        if (!map.has(k)) map.set(k, []);
-        map.get(k).push(a);
-    }
-    const first = ['Congo', 'Republique du Congo', 'Congo-Brazzaville', 'RD Congo', 'Republique democratique du Congo'];
-    return [...map.entries()].sort(([a], [b]) => {
-        const ia = first.findIndex((f) => a.toLowerCase().startsWith(f.toLowerCase()));
-        const ib = first.findIndex((f) => b.toLowerCase().startsWith(f.toLowerCase()));
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
-    });
-});
-const cityOf = (code) => props.airportList.find((a) => a.iata_code === code)?.city ?? code;
-const known = computed(() => new Set(props.airportList.map((a) => a.iata_code)));
-
-const QUICK = ['BZV', 'PNR', 'FIH', 'DLA', 'LBV', 'ADD', 'CDG', 'DXB', 'IST', 'JNB'];
+const label = (a) => (a ? `${a.city} (${a.iata_code})` : '');
+// Onglet de raccourcis : le continent de l'aeroport affiche, sinon l'Afrique.
+const region = ref(Object.keys(props.hubs).find((k) => props.hubs[k].some((a) => a.iata_code === props.airport)) ?? Object.keys(props.hubs)[0]);
 const form = reactive({ airport: props.airport, to: props.to ?? '' });
+const clearTo = () => { form.to = ''; go({ to: undefined }); };
 const arrivals = computed(() => props.direction === 'arrivals');
 const city = (code) => props.airports?.[code]?.city ?? code;
 
@@ -76,29 +64,57 @@ const status = (f) => STATUS[f.status] ?? [f.status, 'bg-navy-50 text-navy-700']
             <h1 class="mt-2 text-2xl font-extrabold sm:text-3xl">Programme des vols</h1>
             <p class="mt-1 text-navy-200">Departs et arrivees en direct, mis a jour regulierement.</p>
 
-            <form class="mt-5 flex flex-wrap items-end gap-3" @submit.prevent="go()">
-                <label class="flex flex-col text-xs font-semibold text-navy-100">
-                    Aeroport
-                    <select v-model="form.airport" class="mt-1 w-72 max-w-full rounded-lg border-0 py-2.5 pl-3 pr-9 text-sm font-semibold text-navy-900 focus:ring-2 focus:ring-gold-500" @change="go({ airport: form.airport })">
-                        <option v-if="!known.has(form.airport)" :value="form.airport">{{ form.airport }}</option>
-                        <optgroup v-for="[country, list] in groups" :key="country" :label="country">
-                            <option v-for="a in list" :key="a.iata_code" :value="a.iata_code">{{ a.city }} ({{ a.iata_code }}) — {{ a.name }}</option>
-                        </optgroup>
-                    </select>
-                </label>
-                <label class="flex flex-col text-xs font-semibold text-navy-100">
-                    {{ arrivals ? 'En provenance de' : 'Vers' }} (optionnel)
-                    <select v-model="form.to" class="mt-1 w-72 max-w-full rounded-lg border-0 py-2.5 pl-3 pr-9 text-sm font-semibold text-navy-900 focus:ring-2 focus:ring-gold-500">
-                        <option value="">Toutes les destinations</option>
-                        <optgroup v-for="[country, list] in groups" :key="country" :label="country">
-                            <option v-for="a in list" :key="a.iata_code" :value="a.iata_code" :disabled="a.iata_code === form.airport">{{ a.city }} ({{ a.iata_code }})</option>
-                        </optgroup>
-                    </select>
-                </label>
-                <button class="rounded-lg bg-gold-500 px-5 py-2.5 font-bold text-navy-900 hover:bg-gold-400">Afficher</button>
+            <!-- Recherche dans tous les aeroports du monde -->
+            <form class="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" @submit.prevent="go()">
+                <div class="text-navy-900 [&_label]:!text-navy-100">
+                    <AirportInput
+                        :key="`a-${airport}`"
+                        v-model="form.airport"
+                        label="Aeroport"
+                        placeholder="Ville ou aeroport du monde"
+                        :initial-label="label(selected.airport) || airport"
+                        @picked="(a) => go({ airport: a.iata_code })"
+                    />
+                </div>
+                <div class="relative text-navy-900 [&_label]:!text-navy-100">
+                    <AirportInput
+                        :key="`t-${to}`"
+                        v-model="form.to"
+                        :label="`${arrivals ? 'En provenance de' : 'Vers'} (optionnel)`"
+                        placeholder="Toutes les destinations"
+                        :initial-label="label(selected.to)"
+                        @picked="(a) => go({ to: a.iata_code })"
+                    />
+                    <button v-if="to" type="button" class="absolute bottom-2.5 right-3 text-xs font-semibold text-navy-500 hover:text-navy-900" @click="clearTo">✕ Toutes</button>
+                </div>
+                <button class="rounded-xl bg-gold-500 px-6 py-2.5 font-bold text-navy-900 hover:bg-gold-400">Afficher</button>
             </form>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <button v-for="c in QUICK" :key="c" type="button" class="rounded-full px-3 py-1 text-xs font-semibold backdrop-blur" :class="c === airport ? 'bg-gold-500 text-navy-900' : 'bg-white/15 hover:bg-white/25'" @click="pick(c)">{{ cityOf(c) }} · {{ c }}</button>
+
+            <!-- Raccourcis par continent -->
+            <div class="mt-4 flex flex-wrap gap-1.5 text-xs font-bold">
+                <button
+                    v-for="(list, name) in hubs"
+                    :key="name"
+                    type="button"
+                    class="rounded-full px-3 py-1 transition"
+                    :class="region === name ? 'bg-white text-navy-900' : 'text-white/80 hover:bg-white/15'"
+                    @click="region = name"
+                >
+                    {{ name }}
+                </button>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2">
+                <button
+                    v-for="a in hubs[region] ?? []"
+                    :key="a.iata_code"
+                    type="button"
+                    class="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur"
+                    :class="a.iata_code === airport ? 'bg-gold-500 text-navy-900' : 'bg-white/15 hover:bg-white/25'"
+                    @click="pick(a.iata_code)"
+                >
+                    <img :src="`https://flagcdn.com/w20/${a.country_code.toLowerCase()}.png`" alt="" class="h-2.5 w-3.5 rounded-[2px] object-cover" loading="lazy" />
+                    {{ a.city }} · {{ a.iata_code }}
+                </button>
             </div>
         </div>
     </section>

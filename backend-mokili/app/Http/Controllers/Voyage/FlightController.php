@@ -121,10 +121,25 @@ class FlightController extends Controller
     public function schedules(Request $request, \App\Services\Flights\Schedules\AirLabsSchedules $airlabs): Response
     {
         $data = $this->scheduleData($request, $airlabs);
-        $data['airportList'] = $this->airportList();
+
+        // Raccourcis : grands aeroports du monde, par continent. Les autres
+        // aeroports (8 800) se cherchent dans le champ « Aeroport ».
+        $codes = collect(self::SCHEDULE_HUBS)->flatten()->push($data['airport'], $data['to'])->filter()->unique();
+        $known = Airport::whereIn('iata_code', $codes)->get(['iata_code', 'city', 'name', 'country_code', 'country_name'])->keyBy('iata_code');
+        $data['hubs'] = collect(self::SCHEDULE_HUBS)->map(fn ($list) => collect($list)->map(fn ($c) => $known[$c] ?? null)->filter()->values())->all();
+        $data['selected'] = ['airport' => $known[$data['airport']] ?? null, 'to' => $data['to'] ? ($known[$data['to']] ?? null) : null];
 
         return Inertia::render('Voyage/Vols/Horaires', $data);
     }
+
+    /** Grands aeroports proposes en raccourci dans le programme des vols. */
+    public const SCHEDULE_HUBS = [
+        'Afrique' => ['BZV', 'PNR', 'FIH', 'DLA', 'LBV', 'NSI', 'ADD', 'NBO', 'KGL', 'LOS', 'ABJ', 'DSS', 'ACC', 'CMN', 'CAI', 'JNB', 'LAD'],
+        'Europe' => ['CDG', 'ORY', 'BRU', 'LHR', 'FRA', 'AMS', 'MAD', 'LIS', 'FCO', 'GVA', 'MRS', 'IST'],
+        'Moyen-Orient' => ['DXB', 'DOH', 'AUH', 'JED', 'RUH', 'BEY'],
+        'Asie' => ['PEK', 'PVG', 'CAN', 'HKG', 'SIN', 'BKK', 'DEL', 'BOM', 'NRT', 'ICN'],
+        'Ameriques' => ['JFK', 'IAD', 'ATL', 'MIA', 'YUL', 'YYZ', 'GRU', 'MEX'],
+    ];
 
     /** Aeroports (ville + code IATA) pour les listes deroulantes du programme des vols. */
     public function airportList()
