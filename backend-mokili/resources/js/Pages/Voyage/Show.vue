@@ -2,6 +2,7 @@
 import MainLayout from '@/Layouts/MainLayout.vue';
 import DestinationImage from '@/Components/DestinationImage.vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { deadlineText, payLaterDeadline } from '@/utils/payLater';
 import { computed } from 'vue';
 import { dayHeading, rideTime, RIDE_ICONS } from '@/utils/rides';
 
@@ -32,6 +33,8 @@ const duration = computed(() => {
 });
 
 // later = true : « Reserver sans payer » -> la reservation attend dans « Mes reservations ».
+// Date limite pour payer plus tard (48 h max, 3 h avant le depart) ; null = trop proche.
+const payBefore = computed(() => payLaterDeadline('ride', props.offer.departure_at));
 const submit = (later = false) => form.transform((d) => ({ ...d, pay_later: later ? 1 : 0 })).post(`/voyage/${props.offer.slug}/reserver`);
 
 const MODE_COLORS = { train: 'bg-sky-700', bus: 'bg-emerald-600', canot: 'bg-cyan-600', bateau: 'bg-cyan-700', taxi: 'bg-amber-500' };
@@ -186,10 +189,12 @@ const notePlaceholder = computed(() => ({
                     <button type="submit" class="mt-4 w-full rounded-full bg-sky-700 py-3 font-semibold text-white hover:bg-sky-800 disabled:opacity-50" :disabled="form.processing || seats === 0">
                         {{ seats === 0 ? 'Complet' : 'Continuer vers le paiement' }}
                     </button>
-                    <button v-if="seats > 0" type="button" class="mt-2 w-full rounded-full border-2 border-sky-700 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
-                        Reserver maintenant, payer plus tard
-                    </button>
-                    <p v-if="seats > 0" class="mt-2 text-center text-xs text-navy-500">Sans paiement, la place est garantie au moment ou vous payez (depuis « Mes reservations »).</p>
+                    <template v-if="seats > 0 && payBefore">
+                        <button type="button" class="mt-2 w-full rounded-full border-2 border-sky-700 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                            Reserver sans payer maintenant
+                        </button>
+                        <p class="mt-2 text-center text-xs text-navy-500">⏳ Gardee jusqu'au <b>{{ deadlineText(payBefore) }}</b>. La place est garantie au paiement, sinon la reservation est annulee.</p>
+                    </template>
                     <p class="mt-3 text-center text-xs text-navy-500">Paiement Mobile Money securise : MTN MoMo, Airtel Money, Orange Money, M-Pesa…</p>
                 </div>
             </form>
@@ -242,9 +247,12 @@ const notePlaceholder = computed(() => ({
                     <textarea v-model="form.notes" rows="3" class="mt-1 w-full rounded-lg border-gray-300"></textarea>
                 </div>
                 <button type="submit" class="btn-gold w-full" :disabled="form.processing">Reserver et payer</button>
-                <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
-                    Reserver maintenant, payer plus tard
-                </button>
+                <template v-if="payBefore">
+                    <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                        Reserver sans payer maintenant
+                    </button>
+                    <p class="text-center text-xs text-navy-500">⏳ Gardee jusqu'au <b>{{ deadlineText(payBefore) }}</b>, sinon annulee.</p>
+                </template>
                 <p class="text-center text-xs text-navy-500">
                     Paiement Mobile Money securise : MTN MoMo, Airtel Money, Orange Money, M-Pesa…
                 </p>

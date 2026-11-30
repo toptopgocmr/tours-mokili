@@ -40,6 +40,11 @@ class PaymentService
             throw new PaymentGatewayException('Cette reservation est deja payee.');
         }
 
+        // Reservation « payer plus tard » : delai depasse -> annulee.
+        if ($booking->status === 'expired' || \App\Services\Bookings\PayLater::expireIfDue($booking)) {
+            throw new PaymentGatewayException('Le delai de paiement de cette reservation est depasse : elle a ete annulee. Refaites une reservation.');
+        }
+
         // Billetterie aerienne : prix revalide et pas de double paiement.
         try {
             app(FlightBookingService::class)->beforePayment($booking);

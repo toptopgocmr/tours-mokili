@@ -235,9 +235,17 @@ class FlightController extends Controller
 
         // Reserver maintenant, payer plus tard : le dossier attend le paiement dans « Mes reservations ».
         // Le prix sera revalide aupres de la compagnie au moment du paiement (beforePayment).
+        // Delai : 48 h maximum, au plus tard 24 h avant le depart (voir PayLater).
         if ($request->boolean('pay_later')) {
+            $deadline = \App\Services\Bookings\PayLater::deadline('flight', data_get($flightOffer->slices, '0.departure_at') ?? $flight->depart_date, $flight->ticketing_deadline);
+            if (! $deadline || ! $flight->booking) {
+                return redirect()->route('checkout.show', $flight->booking_id)
+                    ->with('success', "Dossier {$flight->reference} cree. Le depart est trop proche pour payer plus tard : reglez maintenant pour obtenir votre billet.");
+            }
+            \App\Services\Bookings\PayLater::hold($flight->booking, $deadline);
+
             return redirect()->route('voyage.vols.dossier', $flight)
-                ->with('success', "Reservation enregistree sans paiement. Dossier {$flight->reference} : payez quand vous voulez depuis « Mes reservations ». Le prix sera reverifie au moment du paiement et le billet emis apres paiement.");
+                ->with('success', "Reservation enregistree sans paiement. Dossier {$flight->reference} : payez avant le ".$deadline->timezone('Africa/Brazzaville')->format('d/m/Y \\a H\\hi')." depuis « Mes reservations », sinon elle sera annulee. Le prix sera reverifie au paiement.");
         }
 
         return redirect()->route('checkout.show', $flight->booking_id)

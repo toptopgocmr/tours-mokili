@@ -4,6 +4,7 @@ import FlightItinerary from '@/Components/FlightItinerary.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { money, PAX_LABELS } from '@/utils/flights';
+import { deadlineText, payLaterDeadline } from '@/utils/payLater';
 
 defineOptions({ layout: MainLayout });
 
@@ -53,6 +54,8 @@ watch(() => props.offer.total_amount, (v, old) => {
 
 // payLater = true : « Reserver sans payer » (le dossier attend dans « Mes reservations »).
 const payLater = ref(false);
+// Date limite de paiement (48 h max, 24 h avant le depart) ; null = depart trop proche.
+const payBefore = computed(() => payLaterDeadline('flight', props.offer.slices?.[0]?.departure_at));
 const submit = (later = false) => {
     payLater.value = later;
     form.transform((d) => ({ ...d, expected_total: props.offer.total_amount, pay_later: later ? 1 : 0 }))
@@ -185,13 +188,16 @@ const rules = computed(() => props.offer.fare_rules ?? {});
                 <button type="submit" class="btn-gold w-full" :disabled="form.processing">
                     {{ form.processing && !payLater ? 'Verification du prix...' : 'Confirmer le prix et payer' }}
                 </button>
-                <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
-                    {{ form.processing && payLater ? 'Enregistrement...' : 'Reserver maintenant, payer plus tard' }}
-                </button>
-                <p class="text-center text-xs text-navy-500">
-                    Le prix est revalide aupres de la compagnie avant le paiement. Sans paiement, votre dossier est garde dans
-                    <b>Mes reservations</b> : le billet est emis une fois paye.
-                </p>
+                <template v-if="payBefore">
+                    <button type="button" class="w-full rounded-full border-2 border-navy-900 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-navy-900 hover:text-white disabled:opacity-50" :disabled="form.processing" @click="submit(true)">
+                        {{ form.processing && payLater ? 'Enregistrement...' : 'Reserver sans payer maintenant' }}
+                    </button>
+                    <p class="rounded-xl bg-gold-500/10 px-3 py-2 text-center text-xs text-navy-800">
+                        ⏳ Reservation gardee jusqu'au <b>{{ deadlineText(payBefore) }}</b>. Payez avant depuis <b>Mes reservations</b>,
+                        sinon elle sera annulee. Le prix est reverifie au paiement et le billet emis une fois paye.
+                    </p>
+                </template>
+                <p v-else class="text-center text-xs text-navy-500">Depart dans moins de 26 h : le paiement immediat est necessaire pour emettre le billet.</p>
             </aside>
         </form>
     </div>

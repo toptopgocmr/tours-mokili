@@ -58,9 +58,17 @@ class BookingController extends Controller
         });
 
         // Reserver maintenant, payer plus tard : retrouvee dans « Mes reservations ».
+        // Delai : 48 h maximum, au plus tard 3 h avant le depart (voir PayLater).
         if ($request->boolean('pay_later')) {
+            $deadline = \App\Services\Bookings\PayLater::deadline('ride', $travelOffer->departure_at);
+            if (! $deadline) {
+                return redirect()->route('checkout.show', $booking)
+                    ->with('success', 'Le depart est trop proche pour payer plus tard : reglez maintenant pour confirmer votre place.');
+            }
+            \App\Services\Bookings\PayLater::hold($booking, $deadline);
+
             return redirect()->route('reservations.index')
-                ->with('success', "Reservation {$booking->reference} enregistree sans paiement. Payez quand vous voulez depuis cette page : votre place est garantie au moment du paiement.");
+                ->with('success', "Reservation {$booking->reference} enregistree sans paiement. Payez avant le ".$deadline->timezone('Africa/Brazzaville')->format('d/m/Y \\a H\\hi').", sinon elle sera annulee. Votre place est garantie au moment du paiement.");
         }
 
         return redirect()->route('checkout.show', $booking)

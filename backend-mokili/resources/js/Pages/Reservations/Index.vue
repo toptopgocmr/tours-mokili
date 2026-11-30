@@ -5,6 +5,7 @@ import MainLayout from '@/Layouts/MainLayout.vue';
 import Paginator from '@/Components/Paginator.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { deadlineText, timeLeft } from '@/utils/payLater';
 
 defineOptions({ layout: MainLayout });
 
@@ -54,8 +55,8 @@ const day = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { weekday:
             <span class="text-xl">⏳</span>
             <p>
                 <strong>{{ toPay }} reservation{{ toPay > 1 ? 's' : '' }} en attente de paiement.</strong>
-                Payez par Mobile Money pour la confirmer. Pour un vol, le prix est reverifie aupres de la compagnie au moment du paiement ;
-                pour un trajet, la place est garantie au paiement.
+                Payez par Mobile Money avant la date limite (48 h maximum, moins si le depart est proche), sinon la reservation est annulee.
+                Pour un vol, le prix est reverifie au paiement ; pour un trajet, la place est garantie au paiement.
             </p>
         </div>
 
@@ -81,6 +82,9 @@ const day = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { weekday:
                     </div>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-navy-50 pt-3">
+                    <p v-if="b.pay_before" class="mr-auto rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                        ⏳ A payer avant le {{ deadlineText(b.pay_before) }}<span v-if="timeLeft(b.pay_before)"> · reste {{ timeLeft(b.pay_before) }}</span>
+                    </p>
                     <Link v-if="b.detail_url" :href="b.detail_url" class="rounded-full border border-navy-200 px-4 py-1.5 text-sm font-semibold text-navy-800 hover:bg-navy-50">Voir le detail</Link>
                     <a v-if="b.receipt_url" :href="b.receipt_url" class="rounded-full border border-navy-200 px-4 py-1.5 text-sm font-semibold text-navy-800 hover:bg-navy-50">Recu</a>
                     <Link v-if="b.pay_url" :href="b.pay_url" class="btn-gold !px-5 !py-1.5 text-sm">Payer maintenant</Link>

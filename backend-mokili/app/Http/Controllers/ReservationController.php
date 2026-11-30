@@ -32,6 +32,7 @@ class ReservationController extends Controller
         'cancelled' => ['Annulee', 'rose'],
         'refunded' => ['Remboursee', 'slate'],
         'failed' => ['Paiement echoue', 'rose'],
+        'expired' => ['Expiree (non payee a temps)', 'slate'],
     ];
 
     public function index(Request $request): Response
@@ -51,6 +52,8 @@ class ReservationController extends Controller
 
     protected function row(Booking $b): array
     {
+        \App\Services\Bookings\PayLater::expireIfDue($b);
+
         $item = $b->bookable;
         $kind = class_basename((string) $b->bookable_type);
         [$service, $icon] = self::SERVICES[$kind] ?? ['Reservation', '🧾'];
@@ -96,6 +99,7 @@ class ReservationController extends Controller
             'status_label' => $expired && $b->status === 'awaiting_payment' ? 'Expiree (depart passe)' : $statusLabel,
             'status_color' => $expired && $b->status === 'awaiting_payment' ? 'slate' : $color,
             'pay_url' => $toPay ? route('checkout.show', $b) : null,
+            'pay_before' => $toPay ? \App\Services\Bookings\PayLater::payBefore($b)?->toIso8601String() : null,
             'receipt_url' => in_array($b->status, ['confirmed', 'completed'], true) ? route('checkout.receipt', $b) : null,
             'detail_url' => $detailUrl,
             'created_at' => $b->created_at?->toIso8601String(),
