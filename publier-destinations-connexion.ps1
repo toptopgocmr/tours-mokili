@@ -7,6 +7,7 @@ $fichiers = @(
   'backend-mokili/app/Http/Controllers/Voyage/FlightController.php',
   'backend-mokili/config/continents.php',
   'backend-mokili/resources/js/Components/AirportInput.vue',
+  'backend-mokili/resources/js/Components/FlightSearchForm.vue',
   'backend-mokili/app/Services/Auth/SocialOAuthService.php',
   'backend-mokili/app/Http/Middleware/HandleInertiaRequests.php',
   'backend-mokili/resources/js/Pages/Auth/Login.vue',
@@ -19,7 +20,7 @@ git status --short -- $fichiers
 git add -A -- $fichiers
 if ($LASTEXITCODE -ne 0) { Write-Host "git add a echoue" -ForegroundColor Red; exit 1 }
 
-git commit -m "Vols : destinations facon Booking (meilleurs prix, populaires, continents) ; connexion sociale affichee seulement si configuree"
+git commit -m "Vols : liste des destinations sans bandeau depuis la ville de depart"
 if ($LASTEXITCODE -ne 0) { Write-Host "Rien a publier (deja envoye ?)" -ForegroundColor Yellow }
 
 git push origin main

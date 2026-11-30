@@ -96,7 +96,7 @@ class FlightController extends Controller
             ->groupBy('destination')->get()->keyBy('destination');
         $withFares = Airport::query()->active()->whereIn('iata_code', $prices->keys())->get($columns)
             ->sortBy(fn ($a) => $prices[$a->iata_code]->price);
-        $push($withFares, 'Meilleurs prix depuis '.($origin?->city ?? $from), $prices);
+        $push($withFares, 'Meilleurs prix', $prices);
 
         // 2. Destinations populaires (liste MOKILI TOUR)
         $push(Airport::query()->active()->where('popularity', '>=', 40)->orderByDesc('popularity')->limit(20)->get($columns), 'Destinations populaires');

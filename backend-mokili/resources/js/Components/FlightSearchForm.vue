@@ -92,7 +92,6 @@ const loadDestinations = async (code) => {
     }
 };
 watch(() => form.origin, loadDestinations, { immediate: true });
-const destTitle = computed(() => (destinations.value.length ? `Destinations depuis ${destinationsFrom.value}` : ''));
 
 // En passant en multi-destinations, on reprend le trajet deja saisi comme premier vol.
 watch(
@@ -228,7 +227,7 @@ const submit = () => {
             <div class="grid gap-2 md:grid-cols-[1fr_auto_1fr]">
                 <AirportInput ref="originRef" v-model="form.origin" label="De" :initial-label="labels.origin ?? 'Brazzaville (BZV)'" :suggestions="suggestions" :error="errors.origin" />
                 <button type="button" class="mx-auto mt-5 hidden h-9 w-9 items-center justify-center rounded-full border text-navy-700 hover:bg-navy-50 md:flex" title="Inverser" @click="swap">⇄</button>
-                <AirportInput ref="destRef" v-model="form.destination" label="Vers" placeholder="Paris, Dubai, Douala..." :initial-label="labels.destination ?? ''" :suggestions="destinations.length ? destinations : suggestions" :suggestions-title="destTitle" :error="errors.destination" />
+                <AirportInput ref="destRef" v-model="form.destination" label="Vers" placeholder="Paris, Dubai, Douala..." :initial-label="labels.destination ?? ''" :suggestions="destinations.length ? destinations : suggestions" :error="errors.destination" />
             </div>
         </template>
 

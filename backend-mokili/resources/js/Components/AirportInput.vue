@@ -103,7 +103,6 @@ onBeforeUnmount(() => clearTimeout(timer));
         <p v-if="error" class="mt-1 text-xs text-red-600">{{ error }}</p>
         <!-- Liste facon Booking : groupes (meilleurs prix, populaires, continents), drapeau, prix -->
         <div v-if="open && results.length" ref="listEl" class="absolute left-0 z-30 mt-2 max-h-[420px] w-full min-w-[300px] overflow-auto rounded-2xl border border-gray-100 bg-white shadow-[0_12px_40px_rgba(5,15,33,0.18)] sm:min-w-[380px]">
-            <p v-if="showingSuggestions && suggestionsTitle && !results[0]?.group" class="sticky top-0 z-10 border-b bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-navy-500">{{ suggestionsTitle }}</p>
             <template v-for="(a, i) in results" :key="a.iata_code">
                 <p v-if="a.group && a.group !== results[i - 1]?.group" class="sticky top-0 z-10 flex items-center gap-2 border-y border-gray-100 bg-gray-50/95 px-4 py-2 text-xs font-bold uppercase tracking-wide text-navy-700 backdrop-blur">
                     <span v-if="i === 0 && a.price_from" class="text-gold-600">★</span>{{ a.group }}
