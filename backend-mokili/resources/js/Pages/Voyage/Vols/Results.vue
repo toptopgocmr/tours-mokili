@@ -4,7 +4,6 @@
 // (escales avec prix "a partir de", bagages, horaires, duree, aeroports
 // d'escale, compagnies), onglets Les meilleurs / Les moins chers / Les plus
 // rapides et cartes de vols. Les filtres s'appliquent instantanement.
-import PhotoHero from '@/Components/PhotoHero.vue';
 import MainLayout from '@/Layouts/MainLayout.vue';
 import FlightSearchForm from '@/Components/FlightSearchForm.vue';
 import FlightOfferCard from '@/Components/FlightOfferCard.vue';
@@ -181,26 +180,28 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
     <Head :title="`Vols ${title}`" />
 
     <!-- Bandeau recherche -->
-    <PhotoHero class="px-4 pb-5 pt-4 text-white sm:px-6" veil="full">
+    <section class="bg-navy-900 px-4 pb-5 pt-4 text-white sm:px-6">
         <div class="mx-auto max-w-7xl">
             <div class="mb-3 flex items-center gap-2 text-sm">
                 <Link href="/voyage?type=vol" class="rounded-full bg-white/10 px-3 py-1 font-semibold hover:bg-white/20">✈ Vols</Link>
                 <Link href="/voyage/vols/mes-billets" class="ml-auto text-white/80 hover:text-white">Mes billets d'avion →</Link>
             </div>
             <div class="flex flex-col gap-2 lg:flex-row">
-                <button type="button" class="flex min-w-0 flex-1 items-center gap-3 rounded-lg bg-white/10 px-3 py-2.5 text-left hover:bg-white/15" @click="showForm = !showForm">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sky-600 text-white">⌕</span>
+                <button type="button" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/10 px-3 py-2.5 text-left ring-1 ring-white/10 hover:bg-white/15" @click="showForm = !showForm">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gold-500 text-navy-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    </span>
                     <span class="min-w-0 flex-1 truncate text-center font-semibold">{{ title }} <span class="font-normal text-white/80">· {{ paxText }}</span></span>
                 </button>
                 <div v-if="!isMulti" class="flex items-stretch gap-2">
-                    <button type="button" class="rounded-lg bg-white/10 px-3 hover:bg-white/20 disabled:opacity-40" :disabled="day(search.depart_date) <= today" title="Jour precedent" @click="moveDepart(-1)">‹</button>
-                    <span class="flex min-w-[118px] items-center justify-center rounded-lg bg-white/10 px-3 py-2.5 text-sm font-semibold">{{ dayText(search.depart_date) }}</span>
-                    <button type="button" class="rounded-lg bg-white/10 px-3 hover:bg-white/20" title="Jour suivant" @click="moveDepart(1)">›</button>
+                    <button type="button" class="rounded-xl bg-white/10 px-4 text-lg hover:bg-white/20 disabled:opacity-40" :disabled="day(search.depart_date) <= today" title="Jour precedent" @click="moveDepart(-1)">‹</button>
+                    <span class="flex min-w-[118px] items-center justify-center rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold">{{ dayText(search.depart_date) }}</span>
+                    <button type="button" class="rounded-xl bg-white/10 px-4 text-lg hover:bg-white/20" title="Jour suivant" @click="moveDepart(1)">›</button>
                     <template v-if="search.return_date">
                         <span class="self-center text-white/60">·</span>
-                        <button type="button" class="rounded-lg bg-white/10 px-3 hover:bg-white/20 disabled:opacity-40" :disabled="day(search.return_date) <= day(search.depart_date)" title="Jour precedent" @click="moveReturn(-1)">‹</button>
-                        <span class="flex min-w-[118px] items-center justify-center rounded-lg bg-white/10 px-3 py-2.5 text-sm font-semibold">{{ dayText(search.return_date) }}</span>
-                        <button type="button" class="rounded-lg bg-white/10 px-3 hover:bg-white/20" title="Jour suivant" @click="moveReturn(1)">›</button>
+                        <button type="button" class="rounded-xl bg-white/10 px-4 text-lg hover:bg-white/20 disabled:opacity-40" :disabled="day(search.return_date) <= day(search.depart_date)" title="Jour precedent" @click="moveReturn(-1)">‹</button>
+                        <span class="flex min-w-[118px] items-center justify-center rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold">{{ dayText(search.return_date) }}</span>
+                        <button type="button" class="rounded-xl bg-white/10 px-4 text-lg hover:bg-white/20" title="Jour suivant" @click="moveReturn(1)">›</button>
                     </template>
                 </div>
             </div>
@@ -208,7 +209,7 @@ const moveReturn = (n) => research({ return_date: shift(props.search.return_date
                 <FlightSearchForm :initial="{ ...search, direct_only: f.stops.length === 1 && f.stops[0] === 'direct' }" :labels="labels" :cabins="cabins" :airports="airports" />
             </div>
         </div>
-    </PhotoHero>
+    </section>
 
     <div class="bg-navy-50/50">
         <div class="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr]">

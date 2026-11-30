@@ -92,10 +92,11 @@ const sliceCode = (s) => s.segments?.[0]?.airline_code ?? props.offer.validating
                     {{ favorite ? '♥' : '♡' }}
                 </button>
                 <div>
+                    <p class="text-xs font-semibold text-navy-700">1 offre</p>
                     <p class="text-xs text-navy-500">{{ adult && (offer.passengers.length > 1 || adult.count > 1) ? `${money(adult.unit_amount, offer.currency)} / adulte` : 'Total, taxes incluses' }}</p>
                     <p class="whitespace-nowrap text-2xl font-extrabold text-navy-900">{{ money(offer.total_amount, offer.currency) }}</p>
                 </div>
-                <Link v-if="selectable" :href="`/voyage/vols/offres/${offer.uuid}`" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 py-3 text-sm font-bold text-navy-900 shadow-sm transition hover:bg-gold-400">
+                <Link v-if="selectable" :href="`/voyage/vols/offres/${offer.uuid}`" class="inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-navy-700">
                     Selectionner <span aria-hidden="true">→</span>
                 </Link>
             </div>
